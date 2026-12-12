@@ -17,12 +17,9 @@ export default function TrendChart({
 
   if (!series || series.length === 0) {
     return (
-      <div style={{ color: '#64748b', textAlign: 'center', padding: '3.5rem 1rem' }}>
-        <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>📡</div>
-        <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Continuous telemetry currently loading...</div>
-        <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.25rem' }}>
-          Querying IIT Kharagpur microclimate data feed
-        </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', padding: '1rem 0' }}>
+        <div className="skeleton" style={{ height: '24px', width: '60%' }} />
+        <div className="skeleton" style={{ height: '260px', width: '100%' }} />
       </div>
     );
   }
@@ -83,9 +80,9 @@ export default function TrendChart({
 
   const isLive = dataSource === 'live_telemetry';
   const badgeText = isLive ? 'LIVE TELEMETRY (IST)' : 'HISTORICAL BENCHMARK';
-  const badgeColor = isLive ? '#10b981' : '#f59e0b';
-  const badgeBg = isLive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)';
-  const badgeBorder = isLive ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)';
+  const badgeColor = isLive ? '#0F766E' : '#B45309';
+  const badgeBg = isLive ? '#CCFBF1' : '#FEF3C7';
+  const badgeBorder = isLive ? '#5EEAD4' : '#FCD34D';
 
   const activePoint = hoverIndex !== null && series[hoverIndex] ? series[hoverIndex] : null;
 
@@ -98,40 +95,40 @@ export default function TrendChart({
           justifyContent: 'space-between',
           alignItems: 'center',
           marginBottom: '0.6rem',
-          padding: '0.35rem 0.6rem',
-          background: 'rgba(15, 23, 42, 0.6)',
+          padding: '0.35rem 0.65rem',
+          background: 'var(--bg-canvas)',
           borderRadius: '6px',
-          border: '1px solid rgba(255, 255, 255, 0.05)',
+          border: '1px solid var(--border-hairline)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
           <span
             style={{
-              fontSize: '0.68rem',
+              fontSize: '10.5px',
               fontWeight: 700,
               padding: '2px 8px',
-              borderRadius: '12px',
+              borderRadius: '999px',
               color: badgeColor,
               backgroundColor: badgeBg,
               border: `1px solid ${badgeBorder}`,
-              letterSpacing: '0.4px',
+              letterSpacing: '0.04em',
             }}
           >
-            ● {badgeText}
+            {badgeText}
           </span>
-          <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
-            {series.length} Hourly Observations | Timezone: <strong style={{ color: '#cbd5e1' }}>Asia/Kolkata (UTC+5:30)</strong>
+          <span className="mono-num" style={{ fontSize: '11.5px', color: 'var(--ink-secondary)' }}>
+            {series.length}h • Asia/Kolkata (IST)
           </span>
         </div>
 
-        <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
-          IIT Kharagpur (22.3149°N, 87.3105°E)
+        <div className="mono-num" style={{ fontSize: '11px', color: 'var(--ink-muted)' }}>
+          22.3149°N, 87.3105°E
         </div>
       </div>
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        style={{ width: '100%', height: 'auto', background: '#090e1a', borderRadius: '10px' }}
+        style={{ width: '100%', height: 'auto', background: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border-hairline)' }}
         onMouseLeave={() => setHoverIndex(null)}
       >
         {/* Horizontal grid lines */}
@@ -142,16 +139,16 @@ export default function TrendChart({
               y1={scaleY(v)}
               x2={padding.left + plotWidth}
               y2={scaleY(v)}
-              stroke="rgba(255,255,255,0.06)"
+              stroke="#EAE8E1"
               strokeDasharray="3 3"
             />
             <text
               x={padding.left - 6}
               y={scaleY(v) + 3}
-              fill="#94a3b8"
+              fill="#71716A"
               fontSize="10"
               textAnchor="end"
-              fontFamily="Inter, sans-serif"
+              fontFamily="JetBrains Mono, monospace"
             >
               {v}°C
             </text>
@@ -164,24 +161,24 @@ export default function TrendChart({
           y1={scaleY(45)}
           x2={padding.left + plotWidth}
           y2={scaleY(45)}
-          stroke="rgba(239, 68, 68, 0.45)"
+          stroke="rgba(153, 27, 27, 0.35)"
           strokeDasharray="4 2"
         />
         <text
           x={padding.left + plotWidth - 4}
           y={scaleY(45) - 4}
-          fill="rgba(239, 68, 68, 0.7)"
+          fill="#991B1B"
           fontSize="8.5"
           textAnchor="end"
-          fontFamily="Inter, sans-serif"
+          fontFamily="Plus Jakarta Sans, sans-serif"
         >
           IMD Heat Wave Threshold (45°C)
         </text>
 
         {/* Series Lines */}
-        <path d={makeLinePath('heat_index_c')} fill="none" stroke="#ef4444" strokeWidth="2.2" />
-        <path d={makeLinePath('temperature_c')} fill="none" stroke="#f59e0b" strokeWidth="1.8" />
-        <path d={makeLinePath('wet_bulb_c')} fill="none" stroke="#06b6d4" strokeWidth="1.6" />
+        <path d={makeLinePath('heat_index_c')} fill="none" stroke="#C2410C" strokeWidth="2.1" />
+        <path d={makeLinePath('temperature_c')} fill="none" stroke="#D97706" strokeWidth="1.8" />
+        <path d={makeLinePath('wet_bulb_c')} fill="none" stroke="#0F766E" strokeWidth="1.7" />
 
         {/* Axes */}
         <line
@@ -189,14 +186,14 @@ export default function TrendChart({
           y1={padding.top + plotHeight}
           x2={padding.left + plotWidth}
           y2={padding.top + plotHeight}
-          stroke="rgba(255,255,255,0.2)"
+          stroke="#CFCBC1"
         />
         <line
           x1={padding.left}
           y1={padding.top}
           x2={padding.left}
           y2={padding.top + plotHeight}
-          stroke="rgba(255,255,255,0.2)"
+          stroke="#CFCBC1"
         />
 
         {/* Interactive Hover Vertical Cursor */}
@@ -207,13 +204,12 @@ export default function TrendChart({
               y1={padding.top}
               x2={scaleX(hoverIndex)}
               y2={padding.top + plotHeight}
-              stroke="rgba(255, 255, 255, 0.35)"
+              stroke="#71716A"
               strokeDasharray="2 2"
             />
-            {/* Dots on the curves */}
-            <circle cx={scaleX(hoverIndex)} cy={scaleY(activePoint.heat_index_c)} r="3.5" fill="#ef4444" />
-            <circle cx={scaleX(hoverIndex)} cy={scaleY(activePoint.temperature_c)} r="3.5" fill="#f59e0b" />
-            <circle cx={scaleX(hoverIndex)} cy={scaleY(activePoint.wet_bulb_c)} r="3.5" fill="#06b6d4" />
+            <circle cx={scaleX(hoverIndex)} cy={scaleY(activePoint.heat_index_c)} r="3.5" fill="#C2410C" />
+            <circle cx={scaleX(hoverIndex)} cy={scaleY(activePoint.temperature_c)} r="3.5" fill="#D97706" />
+            <circle cx={scaleX(hoverIndex)} cy={scaleY(activePoint.wet_bulb_c)} r="3.5" fill="#0F766E" />
           </g>
         )}
 
@@ -232,10 +228,10 @@ export default function TrendChart({
               key={`x-lbl-${idx}`}
               x={xPos}
               y={padding.top + plotHeight + 18}
-              fill="#94a3b8"
+              fill="#71716A"
               fontSize="9"
               textAnchor={textAnchor}
-              fontFamily="Inter, sans-serif"
+              fontFamily="JetBrains Mono, monospace"
             >
               {formatted}
             </text>
@@ -246,10 +242,10 @@ export default function TrendChart({
         <text
           x={padding.left + plotWidth / 2}
           y={height - 8}
-          fill="#64748b"
-          fontSize="8.5"
+          fill="#71716A"
+          fontSize="9"
           textAnchor="middle"
-          fontFamily="Inter, sans-serif"
+          fontFamily="Plus Jakarta Sans, sans-serif"
         >
           Timeline: 72 Hours (IST / Asia/Kolkata)
         </text>
@@ -276,55 +272,55 @@ export default function TrendChart({
       {/* Active Point Readout / Tooltip Banner */}
       {activePoint ? (
         <div
+          className="mono-num"
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             marginTop: '0.45rem',
             padding: '0.4rem 0.8rem',
-            background: 'rgba(30, 41, 59, 0.7)',
+            background: '#FFFFFF',
             borderRadius: '6px',
-            fontSize: '0.78rem',
-            fontFamily: 'monospace',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            fontSize: '12px',
+            border: '1px solid var(--border-hairline)',
+            boxShadow: 'var(--shadow-xs)',
           }}
         >
-          <span style={{ color: '#cbd5e1' }}>
-            🕒 {activePoint.timestamp} IST
+          <span style={{ color: 'var(--ink-secondary)' }}>
+            {activePoint.timestamp} IST
           </span>
-          <span style={{ color: '#ef4444' }}>
+          <span style={{ color: '#C2410C' }}>
             HI: <strong>{activePoint.heat_index_c}°C</strong>
           </span>
-          <span style={{ color: '#f59e0b' }}>
+          <span style={{ color: '#D97706' }}>
             T_db: <strong>{activePoint.temperature_c}°C</strong>
           </span>
-          <span style={{ color: '#06b6d4' }}>
+          <span style={{ color: '#0F766E' }}>
             T_wb: <strong>{activePoint.wet_bulb_c}°C</strong>
           </span>
-          <span style={{ color: '#94a3b8' }}>
+          <span style={{ color: 'var(--ink-muted)' }}>
             RH: {activePoint.relative_humidity_pct}%
           </span>
         </div>
       ) : (
-        /* Legend */
         <div
           style={{
             display: 'flex',
             gap: '1.2rem',
             justifyContent: 'center',
             marginTop: '0.55rem',
-            fontSize: '0.78rem',
-            color: '#94a3b8',
+            fontSize: '12px',
+            color: 'var(--ink-secondary)',
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <span style={{ width: 12, height: 3, background: '#ef4444' }}></span> NOAA Heat Index
+            <span style={{ width: 12, height: 2.5, background: '#C2410C' }} /> NOAA Heat Index
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <span style={{ width: 12, height: 2, background: '#f59e0b' }}></span> Dry-Bulb Temp (T_db)
+            <span style={{ width: 12, height: 2, background: '#D97706' }} /> Dry-Bulb Temp (T_db)
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <span style={{ width: 12, height: 2, background: '#06b6d4' }}></span> Wet-Bulb Temp (T_wb)
+            <span style={{ width: 12, height: 2, background: '#0F766E' }} /> Wet-Bulb Temp (T_wb)
           </span>
         </div>
       )}

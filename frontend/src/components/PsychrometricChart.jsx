@@ -116,9 +116,9 @@ export default function PsychrometricChart({
       {onTempChange && onRHChange && (
         <div
           style={{
-            background: 'rgba(255, 255, 255, 0.02)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '10px',
+            background: 'var(--bg-canvas)',
+            border: '1px solid var(--border-hairline)',
+            borderRadius: '8px',
             padding: '0.85rem 1rem',
             display: 'flex',
             flexDirection: 'column',
@@ -126,24 +126,15 @@ export default function PsychrometricChart({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f8fafc', letterSpacing: '0.02em' }}>
+            <span className="micro-label" style={{ color: 'var(--ink-primary)' }}>
               Real-Time Psychrometric State Controller
             </span>
             {onResetToLive && (
               <button
                 type="button"
                 onClick={onResetToLive}
-                style={{
-                  fontSize: '0.72rem',
-                  fontWeight: 600,
-                  color: '#06b6d4',
-                  background: 'rgba(6, 182, 212, 0.1)',
-                  border: '1px solid rgba(6, 182, 212, 0.3)',
-                  borderRadius: '5px',
-                  padding: '0.2rem 0.55rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
+                className="btn-outline"
+                style={{ fontSize: '11.5px', padding: '0.2rem 0.55rem' }}
               >
                 Sync with Live Campus Air
               </button>
@@ -159,9 +150,9 @@ export default function PsychrometricChart({
           >
             {/* Dry-Bulb Temperature Slider */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                <span style={{ color: '#94a3b8' }}>Dry-Bulb Temp (T_db):</span>
-                <strong style={{ color: '#f59e0b', fontFamily: 'monospace' }}>{sliderTemp}°C</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                <span style={{ color: 'var(--ink-secondary)' }}>Dry-Bulb Temp (T_db):</span>
+                <strong className="mono-num" style={{ color: '#D97706' }}>{sliderTemp}°C</strong>
               </div>
               <input
                 id="psychro-temp-slider"
@@ -173,7 +164,7 @@ export default function PsychrometricChart({
                 onChange={(e) => onTempChange(parseFloat(e.target.value))}
                 style={{ width: '100%', cursor: 'pointer' }}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: '#64748b' }}>
+              <div className="mono-num" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', color: 'var(--ink-muted)' }}>
                 <span>0°C</span>
                 <span>25°C</span>
                 <span>50°C</span>
@@ -182,9 +173,9 @@ export default function PsychrometricChart({
 
             {/* Relative Humidity Slider */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                <span style={{ color: '#94a3b8' }}>Relative Humidity (RH):</span>
-                <strong style={{ color: '#06b6d4', fontFamily: 'monospace' }}>{sliderRH}%</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                <span style={{ color: 'var(--ink-secondary)' }}>Relative Humidity (RH):</span>
+                <strong className="mono-num" style={{ color: '#0F766E' }}>{sliderRH}%</strong>
               </div>
               <input
                 id="psychro-rh-slider"
@@ -196,7 +187,7 @@ export default function PsychrometricChart({
                 onChange={(e) => onRHChange(parseFloat(e.target.value))}
                 style={{ width: '100%', cursor: 'pointer' }}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: '#64748b' }}>
+              <div className="mono-num" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', color: 'var(--ink-muted)' }}>
                 <span>5%</span>
                 <span>50%</span>
                 <span>100%</span>
@@ -204,58 +195,56 @@ export default function PsychrometricChart({
             </div>
           </div>
 
-          {/* Synchronized Live Psychrometric Output Badges */}
           {targetPoint && (
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
                 gap: '0.5rem',
-                background: '#090e1a',
+                background: '#FFFFFF',
                 padding: '0.6rem 0.8rem',
                 borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.05)',
+                border: '1px solid var(--border-hairline)',
               }}
             >
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', display: 'block' }}>Humidity Ratio W</span>
-                <strong style={{ fontSize: '0.9rem', color: '#f8fafc', fontFamily: 'monospace' }}>
-                  {targetPoint.w} <span style={{ fontSize: '0.65rem', color: '#94a3b8' }}>g/kg</span>
+                <span style={{ fontSize: '10.5px', color: 'var(--ink-muted)', display: 'block' }}>Humidity Ratio W</span>
+                <strong className="mono-num" style={{ fontSize: '14px', color: 'var(--ink-primary)' }}>
+                  {targetPoint.w} <span style={{ fontSize: '10.5px', color: 'var(--ink-muted)' }}>g/kg</span>
                 </strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', display: 'block' }}>Wet-Bulb T_wb</span>
-                <strong style={{ fontSize: '0.9rem', color: '#06b6d4', fontFamily: 'monospace' }}>
+                <span style={{ fontSize: '10.5px', color: 'var(--ink-muted)', display: 'block' }}>Wet-Bulb T_wb</span>
+                <strong className="mono-num" style={{ fontSize: '14px', color: '#0F766E' }}>
                   {targetPoint.twb}°C
                 </strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', display: 'block' }}>Dew Point T_dp</span>
-                <strong style={{ fontSize: '0.9rem', color: '#38bdf8', fontFamily: 'monospace' }}>
+                <span style={{ fontSize: '10.5px', color: 'var(--ink-muted)', display: 'block' }}>Dew Point T_dp</span>
+                <strong className="mono-num" style={{ fontSize: '14px', color: 'var(--ink-primary)' }}>
                   {targetPoint.tdp}°C
                 </strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', display: 'block' }}>Heat Index</span>
-                <strong style={{ fontSize: '0.9rem', color: targetPoint.hiColor || '#ef4444', fontFamily: 'monospace' }}>
+                <span style={{ fontSize: '10.5px', color: 'var(--ink-muted)', display: 'block' }}>Heat Index</span>
+                <strong className="mono-num" style={{ fontSize: '14px', color: '#C2410C' }}>
                   {targetPoint.hi}°C
                 </strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', display: 'block' }}>ASHRAE 55 Status</span>
+                <span style={{ fontSize: '10.5px', color: 'var(--ink-muted)', display: 'block' }}>ASHRAE 55</span>
                 <span
                   style={{
-                    fontSize: '0.72rem',
+                    fontSize: '11px',
                     fontWeight: 700,
                     padding: '0.15rem 0.45rem',
                     borderRadius: '4px',
                     display: 'inline-block',
-                    backgroundColor: targetPoint.inComfort ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.15)',
-                    color: targetPoint.inComfort ? '#10b981' : '#f87171',
-                    border: `1px solid ${targetPoint.inComfort ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.3)'}`,
+                    backgroundColor: targetPoint.inComfort ? '#CCFBF1' : '#FEE2E2',
+                    color: targetPoint.inComfort ? '#0F766E' : '#991B1B',
                   }}
                 >
-                  {targetPoint.inComfort ? 'Comfortable' : 'Outside Envelope'}
+                  {targetPoint.inComfort ? 'Comfortable' : 'Outside Zone'}
                 </span>
               </div>
             </div>
@@ -267,7 +256,7 @@ export default function PsychrometricChart({
       <div style={{ width: '100%', position: 'relative' }}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', height: 'auto', background: '#090e1a', borderRadius: '10px' }}
+          style={{ width: '100%', height: 'auto', background: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border-hairline)' }}
         >
           {/* Grid lines */}
           {[10, 20, 30, 40, 50].map((t) => (
@@ -277,7 +266,7 @@ export default function PsychrometricChart({
               y1={padding.top}
               x2={scaleX(t)}
               y2={padding.top + plotHeight}
-              stroke="rgba(255,255,255,0.06)"
+              stroke="#EAE8E1"
               strokeDasharray="3 3"
             />
           ))}
@@ -288,7 +277,7 @@ export default function PsychrometricChart({
               y1={scaleY(w)}
               x2={padding.left + plotWidth}
               y2={scaleY(w)}
-              stroke="rgba(255,255,255,0.06)"
+              stroke="#EAE8E1"
               strokeDasharray="3 3"
             />
           ))}
@@ -297,8 +286,8 @@ export default function PsychrometricChart({
           {comfortPolyStr && (
             <polygon
               points={comfortPolyStr}
-              fill="rgba(16, 185, 129, 0.2)"
-              stroke="#10b981"
+              fill="rgba(15, 118, 110, 0.14)"
+              stroke="#0F766E"
               strokeWidth="1.5"
               strokeDasharray="4 2"
             />
@@ -313,7 +302,7 @@ export default function PsychrometricChart({
                   key={key}
                   d={makePath(pts)}
                   fill="none"
-                  stroke={isSat ? '#06b6d4' : 'rgba(59, 130, 246, 0.35)'}
+                  stroke={isSat ? '#0F766E' : '#CBD5E1'}
                   strokeWidth={isSat ? '2' : '1'}
                 />
               );
@@ -389,24 +378,24 @@ export default function PsychrometricChart({
               />
 
               {/* Point coordinate tooltip tag */}
-              <g transform={`translate(${Math.min(plotWidth + 10, scaleX(targetPoint.t) + 10)}, ${Math.max(padding.top + 15, scaleY(targetPoint.w) - 10)})`}>
+              <g transform={`translate(${Math.min(plotWidth - 20, scaleX(targetPoint.t) + 10)}, ${Math.max(padding.top + 15, scaleY(targetPoint.w) - 10)})`}>
                 <rect
                   x="0"
                   y="-14"
-                  width="92"
-                  height="26"
+                  width="96"
+                  height="24"
                   rx="4"
-                  fill="rgba(10, 15, 29, 0.88)"
-                  stroke="#ec4899"
+                  fill="#FFFFFF"
+                  stroke="#C2410C"
                   strokeWidth="1"
                 />
                 <text
                   x="6"
                   y="2"
-                  fill="#f8fafc"
+                  fill="#18181B"
                   fontSize="9.5"
                   fontWeight="600"
-                  fontFamily="monospace"
+                  fontFamily="JetBrains Mono, monospace"
                 >
                   {targetPoint.t}°C, {targetPoint.w}g/kg
                 </text>
@@ -420,14 +409,14 @@ export default function PsychrometricChart({
             y1={padding.top + plotHeight}
             x2={padding.left + plotWidth}
             y2={padding.top + plotHeight}
-            stroke="rgba(255,255,255,0.3)"
+            stroke="#CFCBC1"
           />
           <line
             x1={padding.left}
             y1={padding.top}
             x2={padding.left}
             y2={padding.top + plotHeight}
-            stroke="rgba(255,255,255,0.3)"
+            stroke="#CFCBC1"
           />
 
           {/* Ticks and Labels */}
@@ -436,10 +425,10 @@ export default function PsychrometricChart({
               key={`lbl-x-${t}`}
               x={scaleX(t)}
               y={padding.top + plotHeight + 18}
-              fill="#94a3b8"
+              fill="#71716A"
               fontSize="10"
               textAnchor="middle"
-              fontFamily="Inter, sans-serif"
+              fontFamily="JetBrains Mono, monospace"
             >
               {t}°C
             </text>
@@ -450,10 +439,10 @@ export default function PsychrometricChart({
               key={`lbl-y-${w}`}
               x={padding.left - 8}
               y={scaleY(w) + 3}
-              fill="#94a3b8"
+              fill="#71716A"
               fontSize="10"
               textAnchor="end"
-              fontFamily="Inter, sans-serif"
+              fontFamily="JetBrains Mono, monospace"
             >
               {w}
             </text>
@@ -463,7 +452,7 @@ export default function PsychrometricChart({
           <text
             x={padding.left + plotWidth / 2}
             y={height - 8}
-            fill="#cbd5e1"
+            fill="#52524E"
             fontSize="11"
             fontWeight="600"
             textAnchor="middle"
@@ -475,7 +464,7 @@ export default function PsychrometricChart({
             transform={`rotate(-90)`}
             x={-(padding.top + plotHeight / 2)}
             y={15}
-            fill="#cbd5e1"
+            fill="#52524E"
             fontSize="11"
             fontWeight="600"
             textAnchor="middle"
@@ -491,30 +480,30 @@ export default function PsychrometricChart({
             gap: '1.2rem',
             justifyContent: 'center',
             marginTop: '0.6rem',
-            fontSize: '0.8rem',
-            color: '#94a3b8',
+            fontSize: '12px',
+            color: 'var(--ink-secondary)',
             flexWrap: 'wrap',
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <span style={{ width: 12, height: 2, background: '#06b6d4' }}></span> 100% Saturation
+            <span style={{ width: 12, height: 2, background: '#0F766E' }} /> 100% Saturation
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <span
               style={{
                 width: 10,
                 height: 10,
-                background: 'rgba(16, 185, 129, 0.3)',
-                border: '1px solid #10b981',
+                background: 'rgba(15, 118, 110, 0.16)',
+                border: '1px solid #0F766E',
               }}
-            ></span>{' '}
+            />{' '}
             ASHRAE 55 Comfort
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ec4899' }}></span> Operating State
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ec4899' }} /> Operating State
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <span style={{ width: 12, height: 1, borderTop: '2px dashed rgba(236, 72, 153, 0.6)' }}></span> Constant Wet-Bulb Line
+            <span style={{ width: 12, height: 1, borderTop: '2px dashed rgba(236, 72, 153, 0.6)' }} /> Constant Wet-Bulb Line
           </span>
         </div>
       </div>
