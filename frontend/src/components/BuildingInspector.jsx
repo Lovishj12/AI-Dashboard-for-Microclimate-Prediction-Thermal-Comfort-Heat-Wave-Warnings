@@ -232,30 +232,65 @@ export default function BuildingInspector({ buildingId, mode = 'ai', onClose }) 
                 2. Surface & Built-Environment
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.82rem' }}>
-                <span style={{ color: '#94a3b8' }}>Surface Solar Albedo (α):</span>
-                <strong style={{ color: '#f8fafc' }}>{data.properties.albedo}</strong>
+              <div style={{ marginBottom: '0.45rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                  <span style={{ color: '#94a3b8' }}>Surface Solar Albedo (α):</span>
+                  <strong style={{ color: '#f8fafc' }}>{data.properties.albedo}</strong>
+                </div>
+                {data.properties.parameter_sources?.albedo && (
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Source: {data.properties.parameter_sources.albedo}</div>
+                )}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.82rem' }}>
-                <span style={{ color: '#94a3b8' }}>Vegetation Fraction (f_v):</span>
-                <strong style={{ color: '#10b981' }}>{(data.properties.vegetation_fraction * 100).toFixed(0)}%</strong>
+              <div style={{ marginBottom: '0.45rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                  <span style={{ color: '#94a3b8' }}>Vegetation Fraction (f_v):</span>
+                  <strong style={{ color: '#10b981' }}>{(data.properties.vegetation_fraction * 100).toFixed(1)}%</strong>
+                </div>
+                {data.properties.parameter_sources?.vegetation_fraction && (
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Source: {data.properties.parameter_sources.vegetation_fraction}</div>
+                )}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.82rem' }}>
-                <span style={{ color: '#94a3b8' }}>Impervious Surface (f_i):</span>
-                <strong style={{ color: '#f59e0b' }}>{(data.properties.impervious_fraction * 100).toFixed(0)}%</strong>
+              <div style={{ marginBottom: '0.45rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                  <span style={{ color: '#94a3b8' }}>Impervious Surface (f_i):</span>
+                  <strong style={{ color: '#f59e0b' }}>{(data.properties.impervious_fraction * 100).toFixed(1)}%</strong>
+                </div>
+                {data.properties.parameter_sources?.impervious_fraction && (
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Source: {data.properties.parameter_sources.impervious_fraction}</div>
+                )}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.82rem' }}>
-                <span style={{ color: '#94a3b8' }}>Sky View Factor (SVF):</span>
-                <strong style={{ color: '#f8fafc' }}>{data.properties.sky_view_factor}</strong>
+              <div style={{ marginBottom: '0.45rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                  <span style={{ color: '#94a3b8' }}>Sky View Factor (SVF):</span>
+                  <strong style={{ color: '#f8fafc' }}>{data.properties.sky_view_factor}</strong>
+                </div>
+                {data.properties.parameter_sources?.sky_view_factor && (
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Source: {data.properties.parameter_sources.sky_view_factor}</div>
+                )}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
-                <span style={{ color: '#94a3b8' }}>Footprint Area & Height:</span>
-                <strong style={{ color: '#f8fafc' }}>{data.properties.area_sqm.toLocaleString()} m² • {data.properties.floors} Fl.</strong>
+              <div style={{ marginBottom: '0.45rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                  <span style={{ color: '#94a3b8' }}>Footprint Area & Height:</span>
+                  <strong style={{ color: '#f8fafc' }}>
+                    {data.properties.area_sqm.toLocaleString()} m² • {data.properties.height_m != null ? `${data.properties.height_m}m (${data.properties.floors} Fl.)` : `${data.properties.floors} Fl.`}
+                  </strong>
+                </div>
+                {data.properties.parameter_sources?.area_sqm && (
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>
+                    Area: {data.properties.parameter_sources.area_sqm} | Height: {data.properties.parameter_sources.height_m || data.properties.parameter_sources.floors}
+                  </div>
+                )}
               </div>
+
+              {data.properties.parameter_sources?.coordinates && (
+                <div style={{ fontSize: '0.68rem', color: '#64748b', marginTop: '0.2rem' }}>
+                  Centroid ({data.properties.latitude}, {data.properties.longitude}): {data.properties.parameter_sources.coordinates}
+                </div>
+              )}
             </div>
 
             {/* Column 3: Vulnerability & Adaptation Readiness */}

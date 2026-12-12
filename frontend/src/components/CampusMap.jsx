@@ -19,7 +19,9 @@ function CampusViewportHandler({ selectedBuilding }) {
     if (selectedBuilding && selectedBuilding.geometry) {
       let coords = selectedBuilding.geometry.coordinates;
       if (selectedBuilding.geometry.type === 'Polygon') {
-        coords = coords[0];
+        coords = coords[0] || [];
+      } else if (selectedBuilding.geometry.type === 'MultiPolygon') {
+        coords = coords.flatMap((poly) => poly[0] || []);
       }
       if (Array.isArray(coords) && coords.length > 0) {
         const latlngs = coords.map(([lng, lat]) => [lat, lng]);
@@ -76,7 +78,6 @@ export default function CampusMap({ selectedBuildingId, onSelectBuilding, mode =
 
   // Layer modes: 'surface_temp', 'air_temp', 'thermal_comfort', 'temp_delta', 'vulnerability', 'category'
   const [layerMode, setLayerMode] = useState('surface_temp');
-  const [forecastHorizon, setForecastHorizon] = useState('current'); // 'current', '1', '3', '6', '24'
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -120,26 +121,6 @@ export default function CampusMap({ selectedBuildingId, onSelectBuilding, mode =
     }
     fetchCampusData();
   }, [mode]);
-
-  // Update microclimate data when forecast horizon changes
-  useEffect(() => {
-    async function fetchForecast() {
-      try {
-        const microUrl =
-          forecastHorizon === 'current'
-            ? `${API_BASE}/campus/microclimate/current`
-            : `${API_BASE}/campus/forecast/${forecastHorizon}`;
-        const res = await fetch(microUrl);
-        if (res.ok) {
-          const data = await res.json();
-          setMicroclimateData(data);
-        }
-      } catch (err) {
-        console.error('Forecast fetch error:', err);
-      }
-    }
-    fetchForecast();
-  }, [forecastHorizon]);
 
   // Compute active buildings dataset
   const activeBuildings = useMemo(() => {
@@ -343,50 +324,8 @@ export default function CampusMap({ selectedBuildingId, onSelectBuilding, mode =
           </p>
         </div>
 
-        {/* Thematic Layer & AI Forecast Horizon Controls */}
+        {/* Thematic Layer Controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap' }}>
-          {/* AI Forecast Horizon Selector */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.3rem',
-              background: 'rgba(255,255,255,0.03)',
-              padding: '0.25rem 0.4rem',
-              borderRadius: '8px',
-              border: '1px solid rgba(255,255,255,0.08)',
-            }}
-          >
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, marginRight: '0.2rem' }}>
-              Forecast Horizon:
-            </span>
-            {[
-              { id: 'current', label: 'Now' },
-              { id: '1', label: '+1h' },
-              { id: '3', label: '+3h' },
-              { id: '6', label: '+6h' },
-              { id: '24', label: '+24h' },
-            ].map((h) => (
-              <button
-                key={h.id}
-                onClick={() => setForecastHorizon(h.id)}
-                style={{
-                  fontSize: '0.72rem',
-                  fontWeight: 600,
-                  padding: '0.2rem 0.5rem',
-                  borderRadius: '5px',
-                  background: forecastHorizon === h.id ? '#06b6d4' : 'transparent',
-                  color: forecastHorizon === h.id ? '#0a0f1d' : '#94a3b8',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                {h.label}
-              </button>
-            ))}
-          </div>
-
           {/* 5-Category Selectable Thermal Layer Switcher */}
           <div
             style={{
@@ -587,8 +526,14 @@ export default function CampusMap({ selectedBuildingId, onSelectBuilding, mode =
 
             {/* Primary Campus Landmark Precincts with Physics Downscaling */}
             {geoData.features.map((feature) => {
-              const coords = feature.geometry.coordinates[0];
-              const latlngs = coords.map(([lng, lat]) => [lat, lng]);
+              const latlngs =
+                feature.geometry.type === 'MultiPolygon'
+                  ? feature.geometry.coordinates.map((poly) =>
+                      poly.map((ring) => ring.map(([lng, lat]) => [lat, lng]))
+                    )
+                  : feature.geometry.coordinates.map((ring) =>
+                      ring.map(([lng, lat]) => [lat, lng])
+                    );
               const props = feature.properties;
               const micro = microclimateMap[props.id]?.microclimate;
               const isSelected = selectedBuildingId === props.id;

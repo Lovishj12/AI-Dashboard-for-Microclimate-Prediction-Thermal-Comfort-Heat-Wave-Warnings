@@ -218,13 +218,15 @@ class CampusMicroclimateEngine:
             vuln_base = props.get("vulnerability_baseline", "Medium")
             floors = int(props.get("floors", 3))
 
-            # Retrieve building AC inventory profile and compute active heat rejection
+            # Retrieve building AC inventory profile and compute active dynamic heat rejection
             area_sqm = float(props.get("area_sqm", 5000.0))
             ac_rejection = CAMPUS_AC_ENGINE.calculate_building_heat_rejection(
                 building_id=b_id,
-                operating_scenario="nominal",
+                operating_scenario="dynamic",
                 ambient_temperature_c=regional_temperature_c,
-                footprint_area_sqm=area_sqm
+                footprint_area_sqm=area_sqm,
+                relative_humidity_pct=regional_relative_humidity_pct,
+                solar_radiation_wm2=regional_solar_radiation_wm2,
             )
 
             deltas = compute_building_microclimate_delta(
@@ -280,6 +282,8 @@ class CampusMicroclimateEngine:
                     "estimated_footfall": footfall,
                     "area_sqm": props.get("area_sqm"),
                     "floors": props.get("floors"),
+                    "height_m": props.get("height_m"),
+                    "parameter_sources": props.get("parameter_sources", {}),
                 },
                 "ac_inventory": {
                     "evidence_tier": ac_rejection["evidence_tier"],

@@ -35,7 +35,6 @@ from src.scientific_engine import (
 )
 from src.warning_engine import AdvancedWarningEngine
 from src.campus_microclimate import CampusMicroclimateEngine
-from src.campus_forecast import CampusSpatialForecastEngine
 from src.campus_vulnerability import CampusVulnerabilityEngine
 from src.campus_ac_inventory import CAMPUS_AC_ENGINE
 from src.real_data_service import REAL_DATA_SERVICE
@@ -43,10 +42,6 @@ from src.real_data_service import REAL_DATA_SERVICE
 CONFIG = load_config()
 WARNING_ENGINE = AdvancedWarningEngine(CONFIG)
 CAMPUS_MICROCLIMATE_ENGINE = CampusMicroclimateEngine()
-CAMPUS_FORECAST_ENGINE = CampusSpatialForecastEngine(
-    warning_engine=WARNING_ENGINE,
-    microclimate_engine=CAMPUS_MICROCLIMATE_ENGINE
-)
 CAMPUS_VULNERABILITY_ENGINE = CampusVulnerabilityEngine()
 
 app = FastAPI(
@@ -62,26 +57,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-ENRICHED_DATA_DIR = Path(CONFIG["data_pipeline"]["processed_dir"]) / "enriched"
-
-# Cache dataframes in memory for high-speed API responses (< 25ms)
-STATION_DATA_CACHE = {}
-
-def get_station_dataframe(station_id: str) -> pd.DataFrame:
-    """Retrieves and caches station dataset."""
-    if station_id not in CONFIG["locations"]:
-        raise HTTPException(status_code=404, detail=f"Station '{station_id}' not found. Available: {list(CONFIG['locations'].keys())}")
-        
-    if station_id not in STATION_DATA_CACHE:
-        csv_path = ENRICHED_DATA_DIR / f"{station_id}_enriched_hourly.csv"
-        if not csv_path.exists():
-            raise HTTPException(status_code=500, detail=f"Dataset file missing for station '{station_id}'")
-        df = pd.read_csv(csv_path, index_col="timestamp_utc", parse_dates=True)
-        STATION_DATA_CACHE[station_id] = df
-        
-    return STATION_DATA_CACHE[station_id]
-
 
 # -------------------------------------------------------------
 # Request & Response Pydantic Models
@@ -270,9 +245,11 @@ def get_campus_building_detail(
     area_sqm = float(props.get("area_sqm", 5000.0))
     ac_profile = CAMPUS_AC_ENGINE.calculate_building_heat_rejection(
         building_id=building_id,
-        operating_scenario="nominal",
+        operating_scenario="dynamic",
         ambient_temperature_c=regional_t,
-        footprint_area_sqm=area_sqm
+        footprint_area_sqm=area_sqm,
+        relative_humidity_pct=regional_rh,
+        solar_radiation_wm2=regional_solar,
     )
 
     return {
@@ -368,28 +345,6 @@ def get_campus_microclimate_current(
         tb = traceback.format_exc()
         raise HTTPException(status_code=500, detail=f"Microclimate evaluation error: {str(e)}\n{tb}")
 
-@app.get("/api/campus/forecast")
-def get_campus_forecast_all_horizons():
-    """
-    Computes spatial microclimate predictions across all 24 campus buildings
-    for all AI champion forecast horizons (t+1h, t+3h, t+6h, t+24h).
-    """
-    df = get_station_dataframe("kharagpur")
-    recent_slice = df.iloc[-60:].copy()
-    return CAMPUS_FORECAST_ENGINE.generate_all_horizons_spatial_forecast(recent_slice)
-
-@app.get("/api/campus/forecast/{horizon_hours}")
-def get_campus_forecast_horizon(horizon_hours: int):
-    """
-    Computes building-scale microclimate predictions for a specific forecast horizon (1, 3, 6, 24).
-    """
-    if horizon_hours not in [1, 3, 6, 24]:
-        raise HTTPException(status_code=400, detail=f"Horizon {horizon_hours}h invalid. Choose from 1, 3, 6, or 24.")
-
-    df = get_station_dataframe("kharagpur")
-    recent_slice = df.iloc[-60:].copy()
-    return CAMPUS_FORECAST_ENGINE.generate_spatial_forecast(recent_slice, horizon_hours=horizon_hours)
-
 @app.get("/api/campus/heatwave")
 def get_campus_heat_wave_scenario(
     scenario_type: str = Query("imd_severe_heat_wave", description="Scenario key: imd_heat_wave, imd_severe_heat_wave, humid_heat_crisis, dry_convective_blast")
@@ -398,10 +353,9 @@ def get_campus_heat_wave_scenario(
     Stress-tests all 24 IIT Kharagpur campus buildings under extreme IMD Heat Wave scenarios,
     auditing critical physiological wet-bulb thresholds (Twb >= 30°C) and Heat Index danger.
     """
-    df = get_station_dataframe("kharagpur")
-    latest_row = df.iloc[-1]
-    regional_t = float(latest_row["temperature_c"])
-    regional_rh = float(latest_row["relative_humidity_pct"])
+    real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
+    regional_t = float(real_obs["air_temperature_c"])
+    regional_rh = float(real_obs["relative_humidity_pct"])
 
     return CAMPUS_MICROCLIMATE_ENGINE.evaluate_heat_wave_scenario(
         scenario_type=scenario_type,
@@ -415,13 +369,11 @@ def get_campus_vulnerability_profile():
     Computes multidimensional vulnerability metrics (Hazard Exposure, Demographic Sensitivity,
     and Adaptive Deficit) across all 24 campus precincts based on the UNSW HVI framework.
     """
-    # Evaluate current campus downscaling
-    df = get_station_dataframe("kharagpur")
-    latest_row = df.iloc[-1]
-    regional_t = float(latest_row["temperature_c"])
-    regional_rh = float(latest_row["relative_humidity_pct"])
-    regional_ws = float(latest_row.get("wind_speed_ms", 2.0))
-    regional_solar = float(latest_row.get("solar_radiation_wm2", 500.0))
+    real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
+    regional_t = float(real_obs["air_temperature_c"])
+    regional_rh = float(real_obs["relative_humidity_pct"])
+    regional_ws = float(real_obs["wind_speed_ms"])
+    regional_solar = float(real_obs["solar_radiation_wm2"])
 
     current_eval = CAMPUS_MICROCLIMATE_ENGINE.evaluate_all_buildings(
         regional_temperature_c=regional_t,
@@ -440,9 +392,8 @@ def get_campus_ac_inventory(
     Delivers building-level air-conditioning inventory, cooling capacities, electrical inputs,
     and thermodynamic outdoor heat rejection (Q_reject = Q_cooling + P_electric) across IIT Kharagpur.
     """
-    df = get_station_dataframe("kharagpur")
-    latest_row = df.iloc[-1]
-    ambient_t = float(latest_row["temperature_c"])
+    real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
+    ambient_t = float(real_obs["air_temperature_c"])
 
     features = CAMPUS_MICROCLIMATE_ENGINE.geojson_data.get("features", [])
     ac_eval = CAMPUS_AC_ENGINE.evaluate_all_campus_ac_rejection(
@@ -462,9 +413,8 @@ def get_single_building_ac_profile(
     Returns granular HVAC equipment, nameplate ratings, condenser placement,
     and outdoor sensible heat rejection for a specific campus building.
     """
-    df = get_station_dataframe("kharagpur")
-    latest_row = df.iloc[-1]
-    ambient_t = float(latest_row["temperature_c"])
+    real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
+    ambient_t = float(real_obs["air_temperature_c"])
 
     # Find building area from geojson
     area = 5000.0
@@ -488,69 +438,23 @@ def get_single_building_ac_profile(
 @app.get("/api/current/{station_id}")
 def get_current_conditions(
     station_id: str,
-    mode: str = Query("ai", description="Data mode: 'ai' or 'real'/'literature'")
+    mode: str = Query("ai", description="Downscaling coefficient mode: 'ai' or 'real'/'literature'")
 ):
     """
-    Returns latest telemetry, complete thermodynamic state,
+    Returns latest live telemetry, complete thermodynamic state,
     and synthesized warning evaluation for a station.
-    Both modes use the same live real-data regional baseline for Kharagpur.
     """
-    if station_id.lower() == "kharagpur" or mode.lower() == "real":
-        # Fetch actual real-time weather observation from configured trusted external provider
-        real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
-        t = real_obs["air_temperature_c"]
-        rh = real_obs["relative_humidity_pct"]
-        ws = real_obs["wind_speed_ms"]
-        p = real_obs["surface_pressure_hpa"]
-        solar = real_obs["solar_radiation_wm2"]
-        obs_time = real_obs["timestamp"]
+    if station_id not in CONFIG["locations"]:
+        raise HTTPException(status_code=404, detail=f"Station '{station_id}' not found. Available: {list(CONFIG['locations'].keys())}")
 
-        warning_eval = WARNING_ENGINE.generate_comprehensive_warning(
-            temperature_c=t,
-            relative_humidity_pct=rh,
-            location_key=station_id,
-            wind_speed_ms=ws,
-            surface_pressure_hpa=p,
-            solar_radiation_wm2=solar,
-            is_forecast=False,
-            horizon_hours=0
-        )
+    real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
+    t = real_obs["air_temperature_c"]
+    rh = real_obs["relative_humidity_pct"]
+    ws = real_obs["wind_speed_ms"]
+    p = real_obs["surface_pressure_hpa"]
+    solar = real_obs["solar_radiation_wm2"]
+    obs_time = real_obs["timestamp"]
 
-        coeff_mode = "ai" if mode.lower() in ["ai", "ai_coefficients", "ai_model"] else "real"
-
-        return {
-            "station_id": station_id,
-            "station_name": CONFIG["locations"].get(station_id, {}).get("name", "IIT Kharagpur"),
-            "data_mode": coeff_mode,
-            "data_mode_label": "AI Coefficients Mode (Live Regional Baseline)" if coeff_mode == "ai" else "Literature Coefficients Mode (Live Regional Baseline)",
-            "timestamp_utc": obs_time,
-            "observation_timestamp_ist": obs_time,
-            "retrieval_timestamp_ist": real_obs["retrieval_timestamp"],
-            "air_temperature_c": round(t, 2),
-            "relative_humidity_pct": round(rh, 1),
-            "wind_speed_ms": round(ws, 1),
-            "wind_direction_deg": real_obs["wind_direction_deg"],
-            "surface_pressure_hpa": round(p, 1),
-            "solar_radiation_wm2": round(solar, 1),
-            "rainfall_mm": real_obs["rainfall_mm"],
-            "source_name": real_obs["source_name"],
-            "spatial_resolution": real_obs["spatial_resolution"],
-            "temporal_resolution": real_obs["temporal_resolution"],
-            "data_status": real_obs["data_status"],
-            "quality_flags": real_obs["quality_flags"],
-            "status": warning_eval
-        }
-
-    # AI Prediction Mode (Existing trained models & curated historical benchmark)
-    df = get_station_dataframe(station_id)
-    latest_row = df.iloc[-1]
-    
-    t = float(latest_row["temperature_c"])
-    rh = float(latest_row["relative_humidity_pct"])
-    ws = float(latest_row.get("wind_speed_ms", 2.0))
-    p = float(latest_row.get("surface_pressure_hpa", STANDARD_PRESSURE_HPA))
-    solar = float(latest_row.get("solar_radiation_wm2", 0.0))
-    
     warning_eval = WARNING_ENGINE.generate_comprehensive_warning(
         temperature_c=t,
         relative_humidity_pct=rh,
@@ -561,50 +465,44 @@ def get_current_conditions(
         is_forecast=False,
         horizon_hours=0
     )
-    
+
+    coeff_mode = "ai" if mode.lower() in ["ai", "ai_coefficients", "ai_model"] else "real"
+
     return {
         "station_id": station_id,
-        "station_name": CONFIG["locations"][station_id]["name"],
-        "data_mode": "ai",
-        "data_mode_label": "AI Prediction Mode (Champion ML Model & Curated Benchmark)",
-        "timestamp_utc": str(df.index[-1]),
+        "station_name": CONFIG["locations"].get(station_id, {}).get("name", "IIT Kharagpur"),
+        "data_mode": coeff_mode,
+        "data_mode_label": "AI Coefficients Mode (Live Regional Baseline)" if coeff_mode == "ai" else "Literature Coefficients Mode (Live Regional Baseline)",
+        "timestamp_utc": obs_time,
+        "observation_timestamp_ist": obs_time,
+        "retrieval_timestamp_ist": real_obs["retrieval_timestamp"],
+        "air_temperature_c": round(t, 2),
+        "relative_humidity_pct": round(rh, 1),
         "wind_speed_ms": round(ws, 1),
+        "wind_direction_deg": real_obs["wind_direction_deg"],
         "surface_pressure_hpa": round(p, 1),
         "solar_radiation_wm2": round(solar, 1),
-        "source_name": "NASA POWER / IMD Curated Benchmark & Champion ML Regressors",
-        "spatial_resolution": "0.5° x 0.5° synoptic grid downscaled to campus",
-        "temporal_resolution": "Hourly",
-        "data_status": {
-            "temperature": "AI Prediction / Baseline Model",
-            "relative_humidity": "AI Prediction / Baseline Model",
-            "surface_pressure": "Observed (NASA POWER)",
-            "wind": "Observed (NASA POWER)",
-            "wet_bulb": "Calculated (Stull 2011)",
-            "heat_index": "Calculated (NOAA Rothfusz)",
-            "swbgt": "Calculated (Australian BoM)"
-        },
-        "quality_flags": ["TRAINED_VALIDATED", "HISTORICAL_BASELINE"],
+        "rainfall_mm": real_obs["rainfall_mm"],
+        "source_name": real_obs["source_name"],
+        "spatial_resolution": real_obs["spatial_resolution"],
+        "temporal_resolution": real_obs["temporal_resolution"],
+        "data_status": real_obs["data_status"],
+        "quality_flags": real_obs["quality_flags"],
         "status": warning_eval
     }
 
 @app.get("/api/forecast/{station_id}")
 def get_multi_horizon_forecast(
     station_id: str,
-    mode: str = Query("ai", description="Data mode: 'ai' (AI ML Prediction) or 'real' (Trusted NWP Forecast)")
+    mode: str = Query("real", description="Forecast provider: Open-Meteo / ECMWF NWP")
 ):
     """
-    Computes predictions for t+1h, t+3h, t+6h, and t+24h.
-    In 'ai' mode: evaluates champion HistGradientBoosting/Ridge models trained on Kharagpur.
-    In 'real' mode: evaluates high-resolution NWP weather model forecast from Open-Meteo/ECMWF.
+    Returns external NWP weather forecast horizons (t+1h, t+3h, t+6h, t+24h)
+    directly from Open-Meteo / ECMWF (no ML temperature prediction).
     """
-    if mode.lower() == "real":
-        return REAL_DATA_SERVICE.fetch_live_forecast_horizons()
-
-    df = get_station_dataframe(station_id)
-    recent_slice = df.iloc[-60:].copy()  # Send recent 60-hour window
-    forecast_result = WARNING_ENGINE.generate_multi_horizon_forecast(station_id, recent_slice)
-    forecast_result["data_mode"] = "ai"
-    return forecast_result
+    if station_id not in CONFIG["locations"]:
+        raise HTTPException(status_code=404, detail=f"Station '{station_id}' not found. Available: {list(CONFIG['locations'].keys())}")
+    return REAL_DATA_SERVICE.fetch_live_forecast_horizons()
 
 @app.get("/api/history/{station_id}")
 def get_historical_timeseries(
@@ -674,38 +572,43 @@ def get_psychrometric_chart_data(
         {"t": 24.5, "w": 12.0}
     ]
 
-    # 3. Recent 7-day state points
-    df = get_station_dataframe(station_id)
-    recent_df = df.iloc[-168:].copy()
+    # 3. Recent 7-day state points from live telemetry (with offline CSV fallback)
+    if station_id not in CONFIG["locations"]:
+        raise HTTPException(status_code=404, detail=f"Station '{station_id}' not found. Available: {list(CONFIG['locations'].keys())}")
+
+    from src.data_ingestion import fetch_recent_telemetry_series
+    telemetry_data = fetch_recent_telemetry_series(location_key=station_id, hours=168)
     recent_points = []
-    for ts, row in recent_df.iterrows():
+    for row in telemetry_data.get("series", []):
+        t_val = float(row.get("temperature_c", 25.0))
+        rh_val = float(row.get("relative_humidity_pct", 60.0))
+        td_val = dew_point_temperature(t_val, rh_val)
+        w_val = row.get("humidity_ratio_g_kg")
+        if w_val is None:
+            w_val = float(humidity_ratio(td_val, p_hpa)) * 1000.0
+        hi_val = row.get("heat_index_c")
+        if hi_val is None:
+            hi_val = float(heat_index(t_val, rh_val))
+        twb_val = row.get("wet_bulb_c")
+        if twb_val is None:
+            twb_val = float(wet_bulb_temperature(t_val, rh_val))
         recent_points.append({
-            "timestamp": str(ts),
-            "t": round(float(row["temperature_c"]), 1),
-            "w": round(float(row["humidity_ratio_g_kg"]), 2),
-            "hi": round(float(row["heat_index_c"]), 1),
-            "twb": round(float(row["wet_bulb_c"]), 1)
+            "timestamp": str(row.get("timestamp", "")),
+            "t": round(t_val, 1),
+            "w": round(float(w_val), 2),
+            "hi": round(float(hi_val), 1),
+            "twb": round(float(twb_val), 1)
         })
 
-    # 4. Current State point depending on mode
-    if mode.lower() == "real":
-        real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
-        current_pt = {
-            "t": round(float(real_obs["air_temperature_c"]), 1),
-            "w": round(float(real_obs["humidity_ratio_g_kg"]), 2),
-            "hi": round(float(real_obs["heat_index_c"]), 1),
-            "twb": round(float(real_obs["wet_bulb_c"]), 1),
-            "provenance": "Observed Live Telemetry (Open-Meteo / IMD)"
-        }
-    else:
-        latest = df.iloc[-1]
-        current_pt = {
-            "t": round(float(latest["temperature_c"]), 1),
-            "w": round(float(latest["humidity_ratio_g_kg"]), 2),
-            "hi": round(float(latest["heat_index_c"]), 1),
-            "twb": round(float(latest["wet_bulb_c"]), 1),
-            "provenance": "AI Prediction / Baseline Curated State"
-        }
+    # 4. Current live state point from Open-Meteo / MET Norway
+    real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
+    current_pt = {
+        "t": round(float(real_obs["air_temperature_c"]), 1),
+        "w": round(float(real_obs["humidity_ratio_g_kg"]), 2),
+        "hi": round(float(real_obs["heat_index_c"]), 1),
+        "twb": round(float(real_obs["wet_bulb_c"]), 1),
+        "provenance": "Observed Live Telemetry (Open-Meteo / IMD)"
+    }
 
     return {
         "data_mode": mode.lower(),

@@ -14,7 +14,7 @@ export default function App() {
   const [selectedStation, setSelectedStation] = useState('kharagpur');
   const [selectedBuildingId, setSelectedBuildingId] = useState('nalanda_complex');
   
-  // Persistent Global Data Mode Switch: 'ai' (AI Prediction Mode) vs 'real' (Real Data Mode)
+  // Persistent Global Downscaling Mode Switch: 'ai' (AI Downscaling Coefficients) vs 'real' (Literature Constants)
   const [dataMode, setDataMode] = useState(() => {
     return localStorage.getItem('btp_data_mode') || 'ai';
   });
@@ -61,7 +61,7 @@ export default function App() {
 
     Promise.allSettled([
       fetch(`${API_BASE}/current/kharagpur?mode=${dataMode}`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
-      fetch(`${API_BASE}/forecast/kharagpur?mode=${dataMode}`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
+      fetch(`${API_BASE}/forecast/kharagpur?mode=real`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
       fetch(`${API_BASE}/history/kharagpur?days=3`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
       fetch(`${API_BASE}/psychrometrics/kharagpur?mode=${dataMode}`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
     ])
