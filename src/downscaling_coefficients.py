@@ -44,11 +44,19 @@ class BuildingCoefficientMLModel:
     def __init__(self):
         self.model_path = Path("src/models/downscaling_coefficient_model.joblib")
         self.meta_path = Path("src/models/downscaling_coefficient_metadata.json")
+        self.hk_weights_path = Path("src/models/hk_transfer_weights.json")
         self.model = None
         self.metadata = {}
+        self.hk_weights = None
         self._load_model()
 
     def _load_model(self):
+        if self.hk_weights_path.exists():
+            try:
+                with open(self.hk_weights_path, "r", encoding="utf-8") as f:
+                    self.hk_weights = json.load(f)
+            except Exception:
+                self.hk_weights = None
         if self.model_path.exists():
             try:
                 self.model = joblib.load(self.model_path)
@@ -79,6 +87,47 @@ class BuildingCoefficientMLModel:
         height_m = max(3.0, float(floors) * 3.5)
         aspect_ratio = height_m / max(10.0, np.sqrt(max(100.0, area_sqm)))
         wind_mixing = 1.0 / (1.0 + 0.18 * max(0.0, wind_speed_ms - 1.0))
+
+        if self.hk_weights is not None:
+            is_daytime = solar_radiation_wm2 > 50.0
+            regime = "daytime" if is_daytime else "nighttime"
+            w = self.hk_weights[regime]
+            solar_scale = min(1.5, max(0.2, solar_radiation_wm2 / 500.0)) if is_daytime else 1.0
+
+            beta_albedo = float(w["beta_albedo"]) * solar_scale
+            beta_veg = float(w["beta_vegetation"])
+            beta_imp = float(w["beta_impervious"])
+            beta_svf = float(w["beta_svf"]) * solar_scale
+            beta_anthro = 0.40  # Keep physics-based HVAC ΔT_anthro term unchanged
+            wind_decay = float(w["wind_decay_rate"])
+            val_metrics = w.get("validation_metrics", {})
+
+            return {
+                "beta_albedo": round(beta_albedo, 3),
+                "beta_vegetation": round(beta_veg, 3),
+                "beta_impervious": round(beta_imp, 3),
+                "beta_svf": round(beta_svf, 3),
+                "beta_anthro": round(beta_anthro, 3),
+                "base_albedo": 0.30,
+                "base_vegetation": 0.25,
+                "base_impervious": 0.50,
+                "base_svf": 0.70,
+                "wind_decay_rate": round(wind_decay, 4),
+                "model_metadata": {
+                    "architecture": f"HK Cross-City Spatial Transfer Model ({'Daytime' if is_daytime else 'Nighttime'})",
+                    "version": "3.0.0-hk-transfer",
+                    "training_status": f"Trained on {self.hk_weights.get('total_station_days', 14543)} HKO station-days ({w.get('dataset', '')})",
+                    "input_morphometry": {
+                        "floors": floors,
+                        "height_m": round(height_m, 1),
+                        "area_sqm": area_sqm,
+                        "aspect_ratio": round(float(aspect_ratio), 3)
+                    },
+                    "confidence_score": val_metrics.get("r2", 0.0),
+                    "validation_metrics": val_metrics,
+                    "method": "Cross-City Spatial Transfer (HKO Open Data + GEE + Open-Meteo)"
+                }
+            }
 
         if self.model is not None:
             features = pd.DataFrame([{

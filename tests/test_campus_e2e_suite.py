@@ -92,20 +92,6 @@ def test_04_spatial_microclimate_downscaling():
     assert summary["hottest_building"]["temperature_c"] >= summary["coolest_building"]["temperature_c"]
     assert summary["thermal_delta_spread_c"] >= 0.0
 
-def test_05_multi_horizon_spatial_forecasting():
-    """Verify ML-driven spatial forecast downscaling across champion horizons 1h, 3h, 6h, 24h."""
-    for horizon in [1, 3, 6, 24]:
-        res = client.get(f"/api/campus/forecast/{horizon}")
-        assert res.status_code == 200
-        data = res.json()
-        assert data["horizon_hours"] == horizon
-        assert len(data["buildings"]) == 24
-        assert "predicted_temperature_c" in data["regional_forecast"]
-
-    # Verify invalid horizon validation
-    res_bad = client.get("/api/campus/forecast/12")
-    assert res_bad.status_code == 400
-
 def test_07_extreme_heat_wave_stress_scenarios():
     """Verify GET /api/campus/heatwave stresses campus across IMD heat wave tiers."""
     scenarios = ["imd_heat_wave", "imd_severe_heat_wave", "humid_heat_crisis", "dry_convective_blast"]
@@ -145,7 +131,6 @@ def test_09_academic_tier_labeling():
     """Verify all campus microclimate and forecasting endpoints explicitly declare academic tier."""
     endpoints = [
         "/api/campus/microclimate/current",
-        "/api/campus/forecast/3",
         "/api/campus/heatwave",
         "/api/campus/vulnerability"
     ]

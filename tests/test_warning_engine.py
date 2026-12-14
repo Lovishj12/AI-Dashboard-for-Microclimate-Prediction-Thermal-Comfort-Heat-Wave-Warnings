@@ -53,23 +53,5 @@ class TestWarningEngine(unittest.TestCase):
         self.assertGreater(len(w_danger["explainability"]["primary_triggers"]), 0)
         self.assertGreater(len(w_danger["explainability"]["action_recommendations"]), 0)
 
-    def test_multi_horizon_forecast_pipeline(self):
-        # Feed 48 hours of real historical data into forecast engine
-        test_window = self.df.iloc[-48:]
-        forecast_res = self.engine.generate_multi_horizon_forecast("kharagpur", test_window)
-        
-        self.assertEqual(forecast_res["location"], "kharagpur")
-        self.assertIn("current_status", forecast_res)
-        self.assertIn("forecasts", forecast_res)
-        
-        # Verify all horizons present
-        for h in [1, 3, 6, 24]:
-            key = f"t_plus_{h}h"
-            self.assertIn(key, forecast_res["forecasts"])
-            h_data = forecast_res["forecasts"][key]
-            self.assertIn("predicted_temperature_c", h_data)
-            self.assertIn("warning_level", h_data)
-            self.assertTrue(np.isfinite(h_data["predicted_temperature_c"]))
-
 if __name__ == "__main__":
     unittest.main()

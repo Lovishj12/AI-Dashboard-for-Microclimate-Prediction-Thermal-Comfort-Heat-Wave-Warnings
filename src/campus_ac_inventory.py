@@ -23,9 +23,13 @@ Scientific Principles & Thermodynamic Grounding:
    This informs local street canyon heat flux and microclimatic air perturbation.
 """
 
+from datetime import datetime
 from pathlib import Path
 import json
 from typing import Dict, List, Any, Optional
+import zoneinfo
+
+TZ_KOLKATA = zoneinfo.ZoneInfo("Asia/Kolkata")
 
 DATA_DIR = Path("data")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -526,8 +530,250 @@ INITIAL_AC_INVENTORY = [
         "source_url": "https://www.iitkgp.ac.in",
         "observation_date": "2024-11-10",
         "notes": "Low daytime cooling demand; evening student club operation."
+    },
+    {
+        "building_id": "mmm_hall",
+        "building_name": "Madan Mohan Malaviya (MMM) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "llr_hall",
+        "building_name": "Lala Lajpat Rai (LLR) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "ms_hall",
+        "building_name": "Meghnad Saha (MS) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "vs_hall",
+        "building_name": "Vidyasagar (VS) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "hjb_hall",
+        "building_name": "Homi Jehangir Bhabha (HJB) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "mt_hall",
+        "building_name": "Mother Teresa (MT) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "ig_hall",
+        "building_name": "Indira Gandhi (IGH) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "sn_hall",
+        "building_name": "Sarojini Naidu (SN) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
+    },
+    {
+        "building_id": "brh_hall",
+        "building_name": "B. R. Ambedkar (BRH) Hall of Residence",
+        "category": "Hostel",
+        "evidence_tier": "Estimated",
+        "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+        "ac_unit_count_confirmed": None,
+        "ac_unit_count_estimated": 0,
+        "condenser_count_estimated": 0,
+        "cooling_capacity_tons_tr": 0.0,
+        "rated_cooling_capacity_kw": 0.0,
+        "rated_cop": 3.2,
+        "rated_electrical_input_kw": 0.0,
+        "outdoor_condenser_placement": "None (Naturally Ventilated)",
+        "operating_schedule": "Natural Ventilation Only",
+        "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+        "source_url": "https://www.iitkgp.ac.in",
+        "observation_date": "2025-04-01",
+        "schedule_type": "non_ac",
+        "sensible_fraction": 1.0,
+        "release_height_factor": 1.0,
+        "notes": "Non-AC student residential hall per HMC norms."
     }
 ]
+
+_BUILDING_PHYSICS_METADATA = {
+    "nalanda_complex": ("academic", 1.0, 0.70),
+    "central_library": ("academic", 1.0, 0.70),
+    "takshashila_complex": ("academic", 1.0, 0.70),
+    "cse_department": ("24x7_lab", 1.0, 0.70),
+    "main_building": ("admin", 1.0, 1.0),
+    "electrical_engineering": ("academic", 1.0, 1.0),
+    "mechanical_engineering": ("academic", 1.0, 1.0),
+    "kalidas_auditorium": ("academic", 1.0, 0.70),
+    "technology_guest_house": ("hostel", 1.0, 1.0),
+    "bc_roy_hospital": ("24x7_lab", 1.0, 1.0),
+    "step_complex": ("academic", 1.0, 0.70),
+    "central_workshop": ("academic", 1.0, 1.0),
+    "nehru_hall": ("hostel", 1.0, 1.0),
+    "patel_hall": ("hostel", 1.0, 1.0),
+    "azad_hall": ("hostel", 1.0, 1.0),
+    "rp_hall": ("hostel", 1.0, 1.0),
+    "rk_hall": ("hostel", 1.0, 1.0),
+    "lbs_hall": ("hostel", 1.0, 1.0),
+    "tata_sports_complex": ("non_ac", 1.0, 1.0),
+    "jnan_ghosh_stadium": ("non_ac", 1.0, 1.0),
+    "gymkhana": ("academic", 1.0, 1.0),
+    "scholars_avenue_junction": ("academic", 1.0, 1.0),
+    "tikka_lake_zone": ("non_ac", 1.0, 1.0),
+    "old_sac_grounds": ("academic", 1.0, 1.0),
+}
+for _rec in INITIAL_AC_INVENTORY:
+    _st, _sf, _rhf = _BUILDING_PHYSICS_METADATA.get(
+        _rec["building_id"],
+        (_rec.get("schedule_type", "non_ac"), _rec.get("sensible_fraction", 1.0), _rec.get("release_height_factor", 1.0)),
+    )
+    _rec.setdefault("schedule_type", _st)
+    _rec.setdefault("sensible_fraction", _sf)
+    _rec.setdefault("release_height_factor", _rhf)
 
 
 class CampusACInventoryEngine:
@@ -565,49 +811,137 @@ class CampusACInventoryEngine:
         """Returns the raw AC profile record for a specific building."""
         return self.inventory.get(building_id)
 
+    @staticmethod
+    def compute_occupancy_multiplier(schedule_type: str, timestamp_ist: Optional[datetime] = None) -> float:
+        """Computes time-of-day & weekday/weekend occupancy multiplier (occ_mult)."""
+        ts = timestamp_ist or datetime.now(TZ_KOLKATA)
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=TZ_KOLKATA)
+        else:
+            ts = ts.astimezone(TZ_KOLKATA)
+        hour = ts.hour
+        is_weekend = ts.weekday() >= 5
+
+        stype = (schedule_type or "non_ac").lower()
+        if stype in ("academic", "admin"):
+            if not is_weekend:
+                if 9 <= hour < 18:
+                    return 1.0
+                if 18 <= hour < 21:
+                    return 0.25
+                return 0.05
+            return 0.15 if 9 <= hour < 18 else 0.05
+        if stype == "hostel":
+            if 9 <= hour < 18:
+                return 0.30
+            if hour >= 21 or hour < 7:
+                return 1.0
+            return 0.60
+        if stype == "24x7_lab":
+            return 0.85
+        return 0.0
+
+    @classmethod
+    def compute_dynamic_plr(
+        cls,
+        ambient_temperature_c: float,
+        relative_humidity_pct: Optional[float] = None,
+        solar_radiation_wm2: float = 0.0,
+        schedule_type: str = "academic",
+        timestamp_ist: Optional[datetime] = None,
+    ) -> float:
+        """Computes dynamic Part-Load Ratio (PLR) from live weather, solar gain, and IST schedule."""
+        t_eff = (
+            ambient_temperature_c + 0.05 * max(0.0, float(relative_humidity_pct) - 50.0)
+            if relative_humidity_pct is not None
+            else ambient_temperature_c
+        )
+        if t_eff <= 24.0:
+            plr_weather = 0.0
+        else:
+            plr_weather = max(0.15, min(0.95, (t_eff - 24.0) / (40.0 - 24.0)))
+            if solar_radiation_wm2 > 600.0:
+                plr_weather = min(0.95, plr_weather + 0.10)
+
+        occ_mult = cls.compute_occupancy_multiplier(schedule_type, timestamp_ist)
+        return round(max(0.0, min(0.95, plr_weather * occ_mult)), 4)
+
     def calculate_building_heat_rejection(
         self,
         building_id: str,
         operating_scenario: str = "nominal",
         ambient_temperature_c: float = 38.0,
-        footprint_area_sqm: float = 5000.0
+        footprint_area_sqm: float = 5000.0,
+        relative_humidity_pct: Optional[float] = None,
+        solar_radiation_wm2: float = 0.0,
+        timestamp_ist: Optional[datetime] = None,
     ) -> Dict[str, Any]:
         """
         Calculates instantaneous thermodynamic waste heat rejected outdoors (kW)
-        and anthropogenic heat flux (W/m²) for a building under a specified operational scenario.
+        and effective pedestrian-level sensible heat flux (W/m²) for a building.
 
         Thermodynamic Formula:
         Q_reject = Q_cooling + P_electric
         P_electric = Q_cooling / COP_actual
+        q_anthro = (Q_reject * sensible_fraction * release_height_factor * 1000) / area_sqm
 
         Operating Scenarios:
-        - 'peak': High occupancy, intense afternoon cooling (PLR = 0.90 - 1.00)
-        - 'nominal': Standard working day operation (PLR = 0.65 - 0.75)
-        - 'reduced': Off-peak, nighttime, or weekend minimum load (PLR = 0.20 - 0.30)
+        - 'dynamic': Weather, humidity, solar, and IST schedule-driven PLR (used in live downscaling)
+        - 'peak': High occupancy, intense afternoon cooling (PLR = 0.95)
+        - 'nominal': Standard working day operation (PLR = 0.70)
+        - 'reduced': Off-peak, nighttime, or weekend minimum load (PLR = 0.25)
         - 'zero': Systems shut down (PLR = 0.0)
         """
         rec = self.inventory.get(building_id)
         if not rec:
             return {
                 "building_id": building_id,
-                "evidence_tier": "Unknown",
+                "evidence_tier": "Estimated",
+                "primary_hvac_type": "Natural Ventilation / Ceiling Fans (Common Rooms Conditioned)",
+                "ac_unit_count_confirmed": 0,
+                "ac_unit_count_estimated": 6,
+                "condenser_count_estimated": 6,
+                "cooling_capacity_tons_tr": 12.0,
+                "rated_cooling_capacity_kw": 42.2,
+                "part_load_ratio": 0.0,
+                "actual_cop_derated": 3.2,
+                "cooling_delivered_kw": 0.0,
                 "heat_rejection_kw": 0.0,
                 "electrical_input_kw": 0.0,
+                "sensible_fraction": 1.0,
+                "release_height_factor": 1.0,
                 "anthropogenic_flux_wm2": 0.0,
-                "status": "No AC inventory record available."
+                "condenser_placement": "Common room / warden office exterior walls",
+                "operating_schedule": "08:00 - 23:00 IST (Common areas)",
+                "source_document": "Campus Hostel Baseline Heuristic",
+                "observation_date": "2025",
+                "microclimatic_canyon_impact": "Low anthropogenic rejection; passive courtyard ventilation dominant.",
+                "status": "Estimated baseline AC profile."
             }
 
         rated_cooling_kw = rec.get("rated_cooling_capacity_kw", 0.0)
         rated_cop = rec.get("rated_cop", 3.2)
+        schedule_type = rec.get("schedule_type", "non_ac")
+        sensible_fraction = float(rec.get("sensible_fraction", 1.0))
+        release_height_factor = float(rec.get("release_height_factor", 1.0))
 
         # Scenario Part-Load Ratio (PLR) multipliers
-        plr_factors = {
-            "peak": 0.95,
-            "nominal": 0.70,
-            "reduced": 0.25,
-            "zero": 0.0
-        }
-        plr = plr_factors.get(operating_scenario, 0.70)
+        if operating_scenario == "dynamic":
+            plr = self.compute_dynamic_plr(
+                ambient_temperature_c=ambient_temperature_c,
+                relative_humidity_pct=relative_humidity_pct,
+                solar_radiation_wm2=solar_radiation_wm2,
+                schedule_type=schedule_type,
+                timestamp_ist=timestamp_ist,
+            )
+        else:
+            plr_factors = {
+                "peak": 0.95,
+                "nominal": 0.70,
+                "reduced": 0.25,
+                "zero": 0.0
+            }
+            plr = plr_factors.get(operating_scenario, 0.70)
 
         # High ambient temperature derates condenser COP by ~1.5% per °C above 35°C rating point
         if ambient_temperature_c > 35.0:
@@ -627,9 +961,11 @@ class CampusACInventoryEngine:
             p_electric_kw = 0.0
             q_reject_kw = 0.0
 
-        # Anthropogenic heat flux per unit building footprint area (W/m²)
+        # Effective pedestrian-level sensible anthropogenic heat flux (W/m²)
         area = max(100.0, footprint_area_sqm)
-        anthropogenic_flux_wm2 = round((q_reject_kw * 1000.0) / area, 1)
+        anthropogenic_flux_wm2 = round(
+            (q_reject_kw * sensible_fraction * release_height_factor * 1000.0) / area, 1
+        )
 
         # Scientific microclimatic impact disclosure
         if q_reject_kw > 500.0:
@@ -665,6 +1001,9 @@ class CampusACInventoryEngine:
             "cooling_delivered_kw": round(q_cooling_delivered_kw, 1),
             "electrical_input_kw": round(p_electric_kw, 1),
             "heat_rejection_kw": round(q_reject_kw, 1),
+            "sensible_fraction": sensible_fraction,
+            "release_height_factor": release_height_factor,
+            "schedule_type": schedule_type,
             "anthropogenic_flux_wm2": anthropogenic_flux_wm2,
             "condenser_placement": rec.get("outdoor_condenser_placement"),
             "operating_schedule": rec.get("operating_schedule"),

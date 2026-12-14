@@ -17,7 +17,10 @@
     "source_document": "IIT Kharagpur RAC Tender Ref: IITKGP/IW/RAC/NCRC/VFD/2025 (eProcure / Works)",
     "source_url": "https://eprocure.gov.in/eprocure/app",
     "observation_date": "2025-04-10",
-    "notes": "Large multi-lecture facility. Variable Frequency Drives (VFDs) regulate chiller and fan coils."
+    "notes": "Large multi-lecture facility. Variable Frequency Drives (VFDs) regulate chiller and fan coils.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 0.7
   },
   {
     "building_id": "central_library",
@@ -37,7 +40,10 @@
     "source_document": "IIT Kharagpur RAC Tender Ref: IITKGP/IW/RAC/CL/2025-26 (Central Library HVAC)",
     "source_url": "https://eprocure.gov.in/eprocure/app",
     "observation_date": "2025-06-18",
-    "notes": "Continuous summer cooling sanctuary for students. High cumulative diurnal heat rejection."
+    "notes": "Continuous summer cooling sanctuary for students. High cumulative diurnal heat rejection.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 0.7
   },
   {
     "building_id": "takshashila_complex",
@@ -57,7 +63,10 @@
     "source_document": "IIT Kharagpur Tender: SWAN Lab & Server Room VRF SITC at Takshashila Building",
     "source_url": "https://www.iitkgp.ac.in/tenders",
     "observation_date": "2024-11-22",
-    "notes": "Classrooms and dedicated department research computing server rooms."
+    "notes": "Classrooms and dedicated department research computing server rooms.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 0.7
   },
   {
     "building_id": "cse_department",
@@ -77,7 +86,10 @@
     "source_document": "Departmental SITC Tenders for Server Rooms & High-Performance Computing Labs",
     "source_url": "https://www.iitkgp.ac.in/tenders",
     "observation_date": "2024-08-14",
-    "notes": "High continuous computing sensible heat gain requiring steady heat rejection outdoors."
+    "notes": "High continuous computing sensible heat gain requiring steady heat rejection outdoors.",
+    "schedule_type": "24x7_lab",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 0.7
   },
   {
     "building_id": "main_building",
@@ -97,7 +109,10 @@
     "source_document": "Estate Office Annual Maintenance Tenders for Administrative Wings",
     "source_url": "https://www.iitkgp.ac.in/tenders",
     "observation_date": "2024-05-19",
-    "notes": "Heritage structure with external split condensers mounted along colonnades and verandas."
+    "notes": "Heritage structure with external split condensers mounted along colonnades and verandas.",
+    "schedule_type": "admin",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "electrical_engineering",
@@ -117,7 +132,10 @@
     "source_document": "Engineering Benchmark: ECBC 2017 Institutional Floor Area Model (7,800 m²)",
     "source_url": "https://beeindia.gov.in/en/energy-conservation-building-code",
     "observation_date": "2025-01-15",
-    "notes": "AC installed predominantly in specialized research labs, staff cabins, and conference rooms."
+    "notes": "AC installed predominantly in specialized research labs, staff cabins, and conference rooms.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "mechanical_engineering",
@@ -137,7 +155,10 @@
     "source_document": "Engineering Benchmark: ECBC Partial Conditioning Ratio for Workshop Facilities",
     "source_url": "https://beeindia.gov.in/en/energy-conservation-building-code",
     "observation_date": "2025-01-15",
-    "notes": "High workshop volume remains naturally ventilated. Conditioning restricted to CAD/thermodynamics labs."
+    "notes": "High workshop volume remains naturally ventilated. Conditioning restricted to CAD/thermodynamics labs.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "kalidas_auditorium",
@@ -157,7 +178,10 @@
     "source_document": "IIT Kharagpur Refrigeration & Air Conditioning Unit Maintenance Schedule",
     "source_url": "https://www.iitkgp.ac.in/tenders",
     "observation_date": "2024-03-10",
-    "notes": "Large intermittent thermal pulse when active during institutional gatherings."
+    "notes": "Large intermittent thermal pulse when active during institutional gatherings.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 0.7
   },
   {
     "building_id": "technology_guest_house",
@@ -177,7 +201,10 @@
     "source_document": "Guest House Modernization and RAC Tender Documentation",
     "source_url": "https://www.iitkgp.ac.in/tenders",
     "observation_date": "2024-09-05",
-    "notes": "High continuous comfort requirement for visiting faculty and guests."
+    "notes": "High continuous comfort requirement for visiting faculty and guests.",
+    "schedule_type": "hostel",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "bc_roy_hospital",
@@ -197,7 +224,10 @@
     "source_document": "BC Roy Hospital Operation Theater & ICU HVAC Maintenance Contract",
     "source_url": "https://www.iitkgp.ac.in/tenders",
     "observation_date": "2024-12-01",
-    "notes": "Critical thermal reliability for emergency, wards, pharmacy, and patient recovery."
+    "notes": "Critical thermal reliability for emergency, wards, pharmacy, and patient recovery.",
+    "schedule_type": "24x7_lab",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "step_complex",
@@ -217,7 +247,10 @@
     "source_document": "ECBC Commercial Office Benchmark Estimation",
     "source_url": "https://beeindia.gov.in/en/energy-conservation-building-code",
     "observation_date": "2025-01-15",
-    "notes": "Incubator startup offices with typical IT equipment heat dissipation."
+    "notes": "Incubator startup offices with typical IT equipment heat dissipation.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 0.7
   },
   {
     "building_id": "central_workshop",
@@ -237,7 +270,10 @@
     "source_document": "Central Workshop Facility Operations Audit",
     "source_url": "https://www.iitkgp.ac.in",
     "observation_date": "2024-10-18",
-    "notes": "Large open-bay industrial machine shop. >95% floor area naturally ventilated."
+    "notes": "Large open-bay industrial machine shop. >95% floor area naturally ventilated.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "nehru_hall",
@@ -257,7 +293,10 @@
     "source_document": "IIT Kharagpur Hall Management Centre (HMC) Regulations: Heavy Electrical Appliances & AC Prohibited in Student Rooms",
     "source_url": "https://www.iitkgp.ac.in/hmc",
     "observation_date": "2024-07-20",
-    "notes": "Strict non-AC residential policy. High nocturnal occupant thermal vulnerability."
+    "notes": "Strict non-AC residential policy. High nocturnal occupant thermal vulnerability.",
+    "schedule_type": "hostel",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "patel_hall",
@@ -277,7 +316,10 @@
     "source_document": "HMC Student Residential Handbook (Rules & Regulations)",
     "source_url": "https://www.iitkgp.ac.in/hmc",
     "observation_date": "2024-07-20",
-    "notes": "Student rooms rely entirely on ceiling fans. Minimal anthropogenic heat rejection."
+    "notes": "Student rooms rely entirely on ceiling fans. Minimal anthropogenic heat rejection.",
+    "schedule_type": "hostel",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "azad_hall",
@@ -297,7 +339,10 @@
     "source_document": "HMC Student Residential Handbook (Rules & Regulations)",
     "source_url": "https://www.iitkgp.ac.in/hmc",
     "observation_date": "2024-07-20",
-    "notes": "Non-AC student residential hall with natural cross-ventilation."
+    "notes": "Non-AC student residential hall with natural cross-ventilation.",
+    "schedule_type": "hostel",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "rp_hall",
@@ -317,7 +362,10 @@
     "source_document": "HMC Student Residential Regulations",
     "source_url": "https://www.iitkgp.ac.in/hmc",
     "observation_date": "2024-07-20",
-    "notes": "Student rooms non-AC. Air conditioning restricted to hall library and office."
+    "notes": "Student rooms non-AC. Air conditioning restricted to hall library and office.",
+    "schedule_type": "hostel",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "rk_hall",
@@ -337,7 +385,10 @@
     "source_document": "HMC Student Residential Regulations",
     "source_url": "https://www.iitkgp.ac.in/hmc",
     "observation_date": "2024-07-20",
-    "notes": "Student rooms non-AC. High daytime heat accumulation on roof slab."
+    "notes": "Student rooms non-AC. High daytime heat accumulation on roof slab.",
+    "schedule_type": "hostel",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "lbs_hall",
@@ -357,7 +408,10 @@
     "source_document": "HMC Infrastructure Register & Hall Allotment Guidelines",
     "source_url": "https://www.iitkgp.ac.in/hmc",
     "observation_date": "2024-08-10",
-    "notes": "Large 2,000-occupant hostel. Individual student rooms are strictly non-AC by HMC rules."
+    "notes": "Large 2,000-occupant hostel. Individual student rooms are strictly non-AC by HMC rules.",
+    "schedule_type": "hostel",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "tata_sports_complex",
@@ -377,7 +431,10 @@
     "source_document": "Sports Association Infrastructure Asset Register",
     "source_url": "https://www.iitkgp.ac.in",
     "observation_date": "2024-05-15",
-    "notes": "Vast open concrete & courts; thermal state dominated by solar radiation, not AC waste heat."
+    "notes": "Vast open concrete & courts; thermal state dominated by solar radiation, not AC waste heat.",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "jnan_ghosh_stadium",
@@ -397,7 +454,10 @@
     "source_document": "Physical Education Department Facility Register",
     "source_url": "https://www.iitkgp.ac.in",
     "observation_date": "2024-05-15",
-    "notes": "Zero installed air conditioning. Grass athletic field."
+    "notes": "Zero installed air conditioning. Grass athletic field.",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "gymkhana",
@@ -417,7 +477,10 @@
     "source_document": "TSG Annual Maintenance Tender Records",
     "source_url": "https://www.iitkgp.ac.in",
     "observation_date": "2024-10-02",
-    "notes": "Main gym floor partially ventilated; indoor committee and cultural rooms conditioned."
+    "notes": "Main gym floor partially ventilated; indoor committee and cultural rooms conditioned.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "scholars_avenue_junction",
@@ -437,7 +500,10 @@
     "source_document": "Estate Office Commercial Allotment Survey Estimates",
     "source_url": "https://www.iitkgp.ac.in",
     "observation_date": "2025-01-20",
-    "notes": "Pedestrian sidewalk heat exposure due to ground-level condenser exhausts."
+    "notes": "Pedestrian sidewalk heat exposure due to ground-level condenser exhausts.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "tikka_lake_zone",
@@ -457,7 +523,10 @@
     "source_document": "Horticulture & Water Works Department Campus Ecological Inventory",
     "source_url": "https://www.iitkgp.ac.in",
     "observation_date": "2024-05-15",
-    "notes": "Natural open water body with zero anthropogenic electrical cooling."
+    "notes": "Natural open water body with zero anthropogenic electrical cooling.",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
   },
   {
     "building_id": "old_sac_grounds",
@@ -477,6 +546,216 @@
     "source_document": "Estate Maintenance Minor Works Register",
     "source_url": "https://www.iitkgp.ac.in",
     "observation_date": "2024-11-10",
-    "notes": "Low daytime cooling demand; evening student club operation."
+    "notes": "Low daytime cooling demand; evening student club operation.",
+    "schedule_type": "academic",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0
+  },
+  {
+    "building_id": "mmm_hall",
+    "building_name": "Madan Mohan Malaviya (MMM) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "llr_hall",
+    "building_name": "Lala Lajpat Rai (LLR) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "ms_hall",
+    "building_name": "Meghnad Saha (MS) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "vs_hall",
+    "building_name": "Vidyasagar (VS) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "hjb_hall",
+    "building_name": "Homi Jehangir Bhabha (HJB) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "mt_hall",
+    "building_name": "Mother Teresa (MT) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "ig_hall",
+    "building_name": "Indira Gandhi (IGH) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "sn_hall",
+    "building_name": "Sarojini Naidu (SN) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
+  },
+  {
+    "building_id": "brh_hall",
+    "building_name": "B. R. Ambedkar (BRH) Hall of Residence",
+    "category": "Hostel",
+    "evidence_tier": "Estimated",
+    "primary_hvac_type": "Natural Ventilation / Ceiling Fans Only",
+    "ac_unit_count_confirmed": null,
+    "ac_unit_count_estimated": 0,
+    "condenser_count_estimated": 0,
+    "cooling_capacity_tons_tr": 0.0,
+    "rated_cooling_capacity_kw": 0.0,
+    "rated_cop": 3.2,
+    "rated_electrical_input_kw": 0.0,
+    "outdoor_condenser_placement": "None (Naturally Ventilated)",
+    "operating_schedule": "Natural Ventilation Only",
+    "source_document": "Hall Management Centre (HMC) Non-AC Hostel Policy",
+    "source_url": "https://www.iitkgp.ac.in",
+    "observation_date": "2025-04-01",
+    "schedule_type": "non_ac",
+    "sensible_fraction": 1.0,
+    "release_height_factor": 1.0,
+    "notes": "Non-AC student residential hall per HMC norms."
   }
 ]

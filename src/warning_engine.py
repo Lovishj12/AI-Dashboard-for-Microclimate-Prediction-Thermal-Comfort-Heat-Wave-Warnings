@@ -14,9 +14,7 @@ Integrates:
    - Recommended actions for general public, municipal authorities, and outdoor workers.
 """
 
-from pathlib import Path
 import json
-import joblib
 import numpy as np
 import pandas as pd
 from typing import Dict, List, Optional, Tuple, Any
@@ -34,30 +32,16 @@ from src.scientific_engine import (
     classify_wbgt,
     STANDARD_PRESSURE_HPA
 )
-from src.baseline_model import create_time_series_features
 
-CHAMPION_MODELS_DIR = Path("models/champion")
 
 class AdvancedWarningEngine:
     """
-    Core warning and forecasting engine combining physical thermodynamics,
-    AI inference, and official meteorological guidelines.
+    Core warning engine combining physical thermodynamics and official meteorological guidelines.
     """
     def __init__(self, config: Optional[Dict] = None):
         self.config = config or load_config()
         self.locations = self.config["locations"]
         self.thresholds = self.config["warning_thresholds"]
-        self._loaded_models = {}
-
-    def _get_champion_model(self, location_key: str, horizon: int) -> Dict[str, Any]:
-        """Lazy loader for serialized champion model artifacts."""
-        cache_key = f"{location_key}_h{horizon}"
-        if cache_key not in self._loaded_models:
-            model_path = CHAMPION_MODELS_DIR / f"{location_key}_champion_h{horizon}.joblib"
-            if not model_path.exists():
-                raise FileNotFoundError(f"Champion model artifact not found: {model_path}")
-            self._loaded_models[cache_key] = joblib.load(model_path)
-        return self._loaded_models[cache_key]
 
     def evaluate_imd_heat_wave_status(
         self,
@@ -265,112 +249,6 @@ class AdvancedWarningEngine:
                 "dominant_risk_factor": "Dry Ambient Convection" if (temperature_c >= 40.0 and relative_humidity_pct < 30.0) 
                                         else ("Moisture Evaporation Impedance" if t_wb >= 28.0 else "Normal Balance")
             }
-        }
-
-    def generate_multi_horizon_forecast(
-        self,
-        location_key: str,
-        recent_history_df: pd.DataFrame
-    ) -> Dict[str, Any]:
-        """
-        Generates 1h, 3h, 6h, and 24h forecasts and associated early warnings
-        from a window of recent historical observations (>= 26 hours required for lags).
-        """
-        if len(recent_history_df) < 26:
-            raise ValueError(f"Need at least 26 hours of continuous history for lag features, got {len(recent_history_df)}")
-
-        # Extract latest observation state
-        latest_row = recent_history_df.iloc[-1]
-        latest_t = float(latest_row["temperature_c"])
-        latest_rh = float(latest_row["relative_humidity_pct"])
-        latest_ws = float(latest_row.get("wind_speed_ms", 2.0))
-        latest_p = float(latest_row.get("surface_pressure_hpa", STANDARD_PRESSURE_HPA))
-        latest_solar = float(latest_row.get("solar_radiation_wm2", 0.0))
-
-        # 1. Current Warning
-        current_warning = self.generate_comprehensive_warning(
-            temperature_c=latest_t,
-            relative_humidity_pct=latest_rh,
-            location_key=location_key,
-            wind_speed_ms=latest_ws,
-            surface_pressure_hpa=latest_p,
-            solar_radiation_wm2=latest_solar,
-            is_forecast=False,
-            horizon_hours=0
-        )
-
-        # 2. Multi-Horizon Forecasts
-        forecasts = {}
-        for h in [1, 3, 6, 24]:
-            champ = self._get_champion_model(location_key, h)
-            
-            # Construct feature vector for time t using recent history (without trimming future rows)
-            # Create features on full window and take the last row corresponding to latest observation
-            full_feat = create_time_series_features(recent_history_df, horizons=[0]) if len(recent_history_df) > 55 else None
-            
-            # Generate feature vector directly from recent history
-            feat_df = recent_history_df.copy()
-            hour = feat_df.index.hour
-            month = feat_df.index.month
-            feat_df["hour_sin"] = np.sin(2 * np.pi * hour / 24.0)
-            feat_df["hour_cos"] = np.cos(2 * np.pi * hour / 24.0)
-            feat_df["month_sin"] = np.sin(2 * np.pi * (month - 1) / 12.0)
-            feat_df["month_cos"] = np.cos(2 * np.pi * (month - 1) / 12.0)
-            
-            for lag in [1, 2, 3, 6, 12, 24]:
-                feat_df[f"temp_lag_{lag}"] = feat_df["temperature_c"].shift(lag)
-                feat_df[f"rh_lag_{lag}"] = feat_df["relative_humidity_pct"].shift(lag)
-                feat_df[f"solar_lag_{lag}"] = feat_df["solar_radiation_wm2"].shift(lag)
-                feat_df[f"wind_lag_{lag}"] = feat_df["wind_speed_ms"].shift(lag)
-                
-            for window in [3, 6, 24]:
-                feat_df[f"temp_roll_mean_{window}"] = feat_df["temperature_c"].shift(1).rolling(window).mean()
-                feat_df[f"temp_roll_std_{window}"] = feat_df["temperature_c"].shift(1).rolling(window).std()
-                feat_df[f"temp_roll_max_{window}"] = feat_df["temperature_c"].shift(1).rolling(window).max()
-                feat_df[f"temp_roll_min_{window}"] = feat_df["temperature_c"].shift(1).rolling(window).min()
-                feat_df[f"rh_roll_mean_{window}"] = feat_df["relative_humidity_pct"].shift(1).rolling(window).mean()
-                
-            feat_df["temp_diff_1h"] = feat_df["temperature_c"].shift(1) - feat_df["temperature_c"].shift(2)
-            feat_df["temp_diff_24h"] = feat_df["temperature_c"].shift(1) - feat_df["temperature_c"].shift(25)
-            feat_df["rh_diff_1h"] = feat_df["relative_humidity_pct"].shift(1) - feat_df["relative_humidity_pct"].shift(2)
-            
-            latest_feat_row = feat_df[champ["feature_cols"]].iloc[[-1]]
-            
-            if champ["scaler"] is not None:
-                X_scaled = champ["scaler"].transform(latest_feat_row)
-                pred_t = float(champ["model_t"].predict(X_scaled)[0])
-                pred_rh = float(np.clip(champ["model_rh"].predict(X_scaled)[0], 0.0, 100.0))
-            else:
-                pred_t = float(champ["model_t"].predict(latest_feat_row)[0])
-                pred_rh = float(np.clip(champ["model_rh"].predict(latest_feat_row)[0], 0.0, 100.0))
-
-            # Generate warning evaluation for predicted future state
-            h_warning = self.generate_comprehensive_warning(
-                temperature_c=pred_t,
-                relative_humidity_pct=pred_rh,
-                location_key=location_key,
-                wind_speed_ms=latest_ws,
-                surface_pressure_hpa=latest_p,
-                solar_radiation_wm2=0.0,  # Conservatively zero or nocturnal
-                is_forecast=True,
-                horizon_hours=h
-            )
-            
-            forecasts[f"t_plus_{h}h"] = {
-                "horizon_hours": h,
-                "model_architecture": champ["model_type"],
-                "predicted_temperature_c": round(pred_t, 1),
-                "predicted_relative_humidity_pct": round(pred_rh, 1),
-                "warning_level": h_warning["overall_level"],
-                "warning_color": h_warning["overall_color"],
-                "warning_details": h_warning
-            }
-
-        return {
-            "location": location_key,
-            "timestamp_utc": str(recent_history_df.index[-1]),
-            "current_status": current_warning,
-            "forecasts": forecasts
         }
 
 if __name__ == "__main__":

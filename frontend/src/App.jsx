@@ -1,23 +1,28 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import PsychrometricChart from './components/PsychrometricChart';
+import { MapPin, Thermometer, Droplets, Wind, Sun, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import TrendChart from './components/TrendChart';
+import PsychrometricChart from './components/PsychrometricChart';
 import CampusMap from './components/CampusMap';
 import BuildingInspector from './components/BuildingInspector';
 import CampusRiskRanking from './components/CampusRiskRanking';
 import CampusACInventoryPanel from './components/CampusACInventoryPanel';
 import ModeComparisonPanel from './components/ModeComparisonPanel';
 import { computeAirState } from './utils/psychrometrics';
-
 import { API_BASE } from './config';
 
-export default function App() {
-  const [selectedStation, setSelectedStation] = useState('kharagpur');
+export function App() {
   const [selectedBuildingId, setSelectedBuildingId] = useState('nalanda_complex');
-  
-  // Persistent Global Data Mode Switch: 'ai' (AI Prediction Mode) vs 'real' (Real Data Mode)
+
+  // Persistent Global Downscaling Mode Switch: 'ai' (HKO Transfer Weights) vs 'real' (Literature Constants)
   const [dataMode, setDataMode] = useState(() => {
     return localStorage.getItem('btp_data_mode') || 'ai';
   });
+
+  // Global HVAC Scenario selector ('dynamic', 'peak', 'nominal', 'reduced', 'zero')
+  const [hvacScenario, setHvacScenario] = useState('dynamic');
+
+  // Active analytical tab below the hero map
+  const [activeTab, setActiveTab] = useState('ranking');
 
   const [currentData, setCurrentData] = useState(null);
   const [forecastData, setForecastData] = useState(null);
@@ -26,7 +31,6 @@ export default function App() {
   const [campusMicroclimate, setCampusMicroclimate] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Synchronize localStorage when dataMode changes
   const handleModeSwitch = (newMode) => {
     setDataMode(newMode);
     localStorage.setItem('btp_data_mode', newMode);
@@ -42,7 +46,6 @@ export default function App() {
   const [calcResult, setCalcResult] = useState(null);
   const [calcLoading, setCalcLoading] = useState(false);
 
-  // Compute reactive psychrometric state in real-time whenever psychroTemp or psychroRH changes
   const activePsychroState = useMemo(() => {
     return computeAirState(psychroTemp, psychroRH);
   }, [psychroTemp, psychroRH]);
@@ -60,10 +63,10 @@ export default function App() {
     setLoading(true);
 
     Promise.allSettled([
-      fetch(`${API_BASE}/current/kharagpur?mode=${dataMode}`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
-      fetch(`${API_BASE}/forecast/kharagpur?mode=${dataMode}`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
-      fetch(`${API_BASE}/history/kharagpur?days=3`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
-      fetch(`${API_BASE}/psychrometrics/kharagpur?mode=${dataMode}`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
+      fetch(`${API_BASE}/current/kharagpur?mode=${dataMode}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      fetch(`${API_BASE}/forecast/kharagpur?mode=real`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      fetch(`${API_BASE}/history/kharagpur?days=3`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      fetch(`${API_BASE}/psychrometrics/kharagpur?mode=${dataMode}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
     ])
       .then(([currentRes, forecastRes, historyRes, psychroRes]) => {
         if (currentRes.status === 'fulfilled') {
@@ -87,7 +90,6 @@ export default function App() {
       });
   }, [dataMode]);
 
-  // Synchronize Psychrometric state back to live Kharagpur telemetry
   const handleResetToLive = useCallback(() => {
     if (currentData?.status?.thermodynamic_state) {
       setPsychroTemp(currentData.status.thermodynamic_state.temperature_c);
@@ -95,7 +97,6 @@ export default function App() {
     }
   }, [currentData]);
 
-  // Handle Interactive Calculator Submission
   const handleCalculate = () => {
     setCalcLoading(true);
     fetch(`${API_BASE}/calculate`, {
@@ -124,570 +125,566 @@ export default function App() {
 
   const statusObj = currentData?.status;
   const thermo = statusObj?.thermodynamic_state;
-  const overallColor = statusObj?.overall_color || '#10b981';
+  const alertLevel = statusObj?.overall_level || 'NORMAL';
+  const isAlertActive = alertLevel !== 'NORMAL';
 
   return (
-    <div>
-      {/* Header */}
-      <header className="app-header">
-        <div className="header-title-group">
-          <div>
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f8fafc' }}>
-              IIT Kharagpur Microclimate & Thermal Risk Dashboard
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* Slim Top Command Strip */}
+      <header className="command-bar">
+        {/* Brand & Location */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <MapPin size={16} strokeWidth={1.85} color="#18181B" />
+            <h1 style={{ fontSize: '15px', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink-primary)' }}>
+              IIT Kharagpur Microclimate Observatory
             </h1>
-            <p style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-              Bachelor Thesis Project (BTP) — Supervisor: Prof. Chirodeep Bakli | Campus Domain: 22.3149°N, 87.3105°E
-            </p>
           </div>
-          <span className="badge-tag">AI-POWERED</span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.8rem' }}>
-          {/* Downscaling Coefficients Mode Switcher */}
-          <div
+          <span
+            className="mono-num"
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              background: '#070b14',
-              padding: '4px',
-              borderRadius: '10px',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
+              fontSize: '11px',
+              color: 'var(--ink-muted)',
+              borderLeft: '1px solid var(--border-hairline)',
+              paddingLeft: '0.65rem',
             }}
           >
-            <button
-              onClick={() => handleModeSwitch('ai')}
-              title="Predicts building-specific downscaling coefficients dynamically via AI morphology regressor"
+            22.3149°N, 87.3105°E
+          </span>
+        </div>
+
+        {/* Live Regional Weather Pill */}
+        {loading && !thermo ? (
+          <div className="skeleton" style={{ width: '280px', height: '30px' }} />
+        ) : (
+          thermo && (
+            <div
+              className="mono-num"
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
-                borderRadius: '7px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                border: 'none',
-                background: dataMode === 'ai' ? 'linear-gradient(135deg, #0ea5e9, #0284c7)' : 'transparent',
-                color: dataMode === 'ai' ? '#ffffff' : '#94a3b8',
-                boxShadow: dataMode === 'ai' ? '0 2px 8px rgba(14, 165, 233, 0.4)' : 'none',
+                gap: '0.85rem',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: '8px',
+                padding: '0.32rem 0.75rem',
+                fontSize: '12px',
+                color: 'var(--ink-primary)',
+                flexWrap: 'wrap',
               }}
             >
-              <span>🤖</span>
-              <span>AI Coefficients Mode</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Live Regional Dry-Bulb Temp">
+                <Thermometer size={13} strokeWidth={1.75} color="#D97706" />
+                <strong>{thermo.temperature_c}°C</strong>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Relative Humidity">
+                <Droplets size={13} strokeWidth={1.75} color="#0F766E" />
+                <span>{thermo.relative_humidity_pct}%</span>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Wind Speed">
+                <Wind size={13} strokeWidth={1.75} color="#52524E" />
+                <span>{currentData?.wind_speed_ms ?? 2.0} m/s</span>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Direct Normal Irradiance">
+                <Sun size={13} strokeWidth={1.75} color="#D97706" />
+                <span>{currentData?.solar_radiation_wm2 ?? 0} W/m²</span>
+              </span>
+            </div>
+          )
+        )}
+
+        {/* Controls: Model Mode + HVAC Scenario + Heat-Wave Pill */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+          {/* Model Mode Segmented Pill */}
+          <div className="segmented-group" title="Switch downscaling coefficients">
+            <button
+              onClick={() => handleModeSwitch('ai')}
+              className={`segmented-btn ${dataMode === 'ai' ? 'active' : ''}`}
+            >
+              AI Mode
             </button>
             <button
               onClick={() => handleModeSwitch('real')}
-              title="Applies fixed empirical microclimate coefficients from published UHI literature (Santamouris/Oke)"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
-                borderRadius: '7px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                border: 'none',
-                background: dataMode === 'real' ? 'linear-gradient(135deg, #10b981, #059669)' : 'transparent',
-                color: dataMode === 'real' ? '#ffffff' : '#94a3b8',
-                boxShadow: dataMode === 'real' ? '0 2px 8px rgba(16, 185, 129, 0.4)' : 'none',
-              }}
+              className={`segmented-btn ${dataMode === 'real' ? 'active' : ''}`}
             >
-              <span
-                style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  background: dataMode === 'real' ? '#ffffff' : '#10b981',
-                  boxShadow: dataMode === 'real' ? '0 0 8px #ffffff' : 'none',
-                  display: 'inline-block',
-                }}
-              ></span>
-              <span>Literature Coefficients Mode</span>
+              Literature
             </button>
           </div>
 
-          <div style={{
-            background: 'rgba(56, 189, 248, 0.08)',
-            border: '1px solid rgba(56, 189, 248, 0.25)',
-            borderRadius: '8px',
-            padding: '5px 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            <span style={{ fontSize: '1rem' }}>📍</span>
-            <div>
-              <div style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Location Domain</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#38bdf8' }}>IIT Kharagpur (22.3149°N, 87.3105°E)</div>
-            </div>
+          {/* HVAC Scenario Selector */}
+          <div className="segmented-group" title="HVAC Waste-Heat Operating Scenario">
+            {['dynamic', 'peak', 'nominal', 'reduced', 'zero'].map((sc) => (
+              <button
+                key={sc}
+                onClick={() => setHvacScenario(sc)}
+                className={`segmented-btn ${hvacScenario === sc ? 'active' : ''}`}
+                style={{ textTransform: 'capitalize', padding: '0.32rem 0.5rem' }}
+              >
+                {sc}
+              </button>
+            ))}
           </div>
+
+          {/* Subtle Heat-Wave Advisory Badge */}
+          {statusObj && (
+            <div
+              title={statusObj.explainability?.primary_triggers?.join(' | ')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '0.3rem 0.65rem',
+                borderRadius: '999px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                background: isAlertActive
+                  ? alertLevel.includes('DANGER') || alertLevel.includes('CRITICAL')
+                    ? '#FEE2E2'
+                    : '#FEF3C7'
+                  : '#CCFBF1',
+                color: isAlertActive
+                  ? alertLevel.includes('DANGER') || alertLevel.includes('CRITICAL')
+                    ? '#991B1B'
+                    : '#B45309'
+                  : '#0F766E',
+                border: `1px solid ${
+                  isAlertActive
+                    ? alertLevel.includes('DANGER') || alertLevel.includes('CRITICAL')
+                      ? '#FCA5A5'
+                      : '#FCD34D'
+                    : '#5EEAD4'
+                }`,
+              }}
+            >
+              {isAlertActive ? <AlertTriangle size={13} strokeWidth={2} /> : <CheckCircle2 size={13} strokeWidth={2} />}
+              <span>{alertLevel}</span>
+            </div>
+          )}
         </div>
       </header>
 
-      {/* Provenance & Downscaling Coefficient Architecture Banner */}
-      <div
+      {/* Main Content Container */}
+      <main
         style={{
-          background: dataMode === 'real' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(14, 165, 233, 0.08)',
-          borderBottom: `1px solid ${dataMode === 'real' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(14, 165, 233, 0.25)'}`,
-          padding: '0.45rem 2rem',
+          width: '100%',
+          maxWidth: '1560px',
+          margin: '0 auto',
+          padding: '1rem 1.25rem 3rem 1.25rem',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          fontSize: '0.78rem',
+          flexDirection: 'column',
+          gap: '1.25rem',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
-          <span
-            style={{
-              padding: '2px 8px',
-              borderRadius: '4px',
-              fontSize: '0.68rem',
-              fontWeight: 800,
-              textTransform: 'uppercase',
-              background: dataMode === 'real' ? '#10b981' : '#0ea5e9',
-              color: '#ffffff',
-            }}
-          >
-            {dataMode === 'real' ? 'LITERATURE COEFFICIENTS ACTIVE' : 'AI COEFFICIENT MODEL ACTIVE'}
-          </span>
-          <span style={{ color: '#cbd5e1' }}>
-            <strong>Regional Baseline (Identical for Both Modes): </strong>{currentData?.source_name || 'Open-Meteo High-Resolution (1.1 km) & IMD Synoptic Net'} • 
-            <span style={{ color: '#94a3b8', marginLeft: '6px' }}>
-              Downscaling Methodology: {dataMode === 'real' ? 'Fixed Empirical Constants (Santamouris & Oke)' : 'Computational ML Regressor (Building Morphology & Canyon Micro-Advection)'}
-            </span>
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', color: '#94a3b8', fontSize: '0.74rem' }}>
-          <span>Regional Grid: <strong style={{ color: '#f8fafc' }}>1.1 km</strong></span>
-          <span>Downscaling Resolution: <strong style={{ color: '#38bdf8' }}>10-30m Building Precincts</strong></span>
-        </div>
-      </div>
-
-      {/* Main Container */}
-      <main className="dashboard-container">
-        {/* Real-time synthesized early warning alert banner */}
-        {statusObj && (
-          <div
-            className="warning-banner glass-panel"
-            style={{
-              borderColor: overallColor,
-              background: `linear-gradient(90deg, rgba(17, 24, 39, 0.95), ${overallColor}22)`,
-            }}
-          >
-            <div className="banner-content">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <span
-                  style={{
-                    width: 12,
-                    height: 12,
-                    borderRadius: '50%',
-                    backgroundColor: overallColor,
-                    boxShadow: `0 0 10px ${overallColor}`,
-                  }}
-                ></span>
-                <h2>{statusObj.overall_level}</h2>
-              </div>
-              <p>
-                {statusObj.explainability.primary_triggers.join(' | ')}
-              </p>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Dominant Risk Factor</div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc' }}>
-                {statusObj.explainability.dominant_risk_factor}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Core Environmental Telemetry Cards */}
+        {/* Observed & Calculated Atmospheric Metrics Strip */}
         {thermo && (
-          <div className="metrics-grid">
-            <div className="metric-card glass-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="metric-label">Dry-Bulb Temp (T_db)</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: dataMode === 'real' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(14, 165, 233, 0.2)', color: dataMode === 'real' ? '#10b981' : '#38bdf8' }}>
-                  OBSERVED (REGIONAL BASELINE)
-                </span>
+          <section
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))',
+              gap: '0.75rem',
+            }}
+          >
+            {[
+              {
+                label: 'Dry-Bulb Temp (T_DB)',
+                badge: 'OBSERVED (REGIONAL BASELINE)',
+                badgeBg: '#E0F2FE',
+                badgeColor: '#0369A1',
+                value: `${thermo.temperature_c}°C`,
+                valColor: 'var(--ink-primary)',
+                sub: 'Ambient air at 2m height',
+              },
+              {
+                label: 'Relative Humidity (RH)',
+                badge: 'OBSERVED (REGIONAL BASELINE)',
+                badgeBg: '#E0F2FE',
+                badgeColor: '#0369A1',
+                value: `${thermo.relative_humidity_pct}%`,
+                valColor: 'var(--ink-primary)',
+                sub: 'Moisture fraction',
+              },
+              {
+                label: 'Wet-Bulb Temp (T_WB)',
+                badge: 'CALCULATED',
+                badgeBg: '#CCFBF1',
+                badgeColor: '#0F766E',
+                value: `${thermo.wet_bulb_c}°C`,
+                valColor: thermo.wet_bulb_c >= 30 ? '#991B1B' : '#0F766E',
+                sub: 'Stull (2011) Evaporative Limit',
+              },
+              {
+                label: 'NOAA Heat Index',
+                badge: 'CALCULATED',
+                badgeBg: '#FEF3C7',
+                badgeColor: '#B45309',
+                value: `${thermo.heat_index_c}°C`,
+                valColor: thermo.heat_index_c >= 39 ? '#C2410C' : '#B45309',
+                sub: 'Rothfusz Apparent Heat',
+              },
+              {
+                label: 'Simplified WBGT',
+                badge: 'CALCULATED',
+                badgeBg: '#F3F4F6',
+                badgeColor: '#374151',
+                value: `${thermo.swbgt_c}°C`,
+                valColor: 'var(--ink-primary)',
+                sub: 'BoM Outdoor Heat Stress',
+              },
+              {
+                label: 'Humidity Ratio (W)',
+                badge: 'CALCULATED',
+                badgeBg: '#F3E8FF',
+                badgeColor: '#6B21A8',
+                value: `${thermo.humidity_ratio_g_kg} g/kg`,
+                valColor: 'var(--ink-primary)',
+                sub: 'ASHRAE Psychrometrics',
+              },
+            ].map((card) => (
+              <div
+                key={card.label}
+                className="paper-card"
+                style={{
+                  padding: '0.85rem 0.95rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '0.35rem',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.4rem' }}>
+                  <span className="micro-label" style={{ lineHeight: 1.3 }}>{card.label}</span>
+                  <span
+                    style={{
+                      fontSize: '9.5px',
+                      fontWeight: 700,
+                      padding: '2px 5px',
+                      borderRadius: '4px',
+                      background: card.badgeBg,
+                      color: card.badgeColor,
+                      lineHeight: 1.2,
+                      textAlign: 'right',
+                      flexShrink: 0,
+                      maxWidth: '110px',
+                    }}
+                  >
+                    {card.badge}
+                  </span>
+                </div>
+                <div className="mono-num" style={{ fontSize: '22px', fontWeight: 700, color: card.valColor, lineHeight: 1.15 }}>
+                  {card.value}
+                </div>
+                <div style={{ fontSize: '11.5px', color: 'var(--ink-muted)' }}>{card.sub}</div>
               </div>
-              <span className="metric-value">{thermo.temperature_c}°C</span>
-              <span className="metric-sub">Ambient air at 2m height</span>
-            </div>
-
-            <div className="metric-card glass-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="metric-label">Relative Humidity</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: dataMode === 'real' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(14, 165, 233, 0.2)', color: dataMode === 'real' ? '#10b981' : '#38bdf8' }}>
-                  OBSERVED (REGIONAL BASELINE)
-                </span>
-              </div>
-              <span className="metric-value">{thermo.relative_humidity_pct}%</span>
-              <span className="metric-sub">Moisture fraction</span>
-            </div>
-
-            <div className="metric-card glass-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="metric-label">Wet-Bulb Temp (T_wb)</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(6, 182, 212, 0.2)', color: '#06b6d4' }}>
-                  CALCULATED
-                </span>
-              </div>
-              <span className="metric-value" style={{ color: thermo.wet_bulb_c >= 30 ? '#ef4444' : '#06b6d4' }}>
-                {thermo.wet_bulb_c}°C
-              </span>
-              <span className="metric-sub">Stull (2011) Evaporative Limit</span>
-            </div>
-
-            <div className="metric-card glass-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="metric-label">NOAA Heat Index</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b' }}>
-                  CALCULATED
-                </span>
-              </div>
-              <span className="metric-value" style={{ color: thermo.heat_index_c >= 39 ? '#ef4444' : '#f59e0b' }}>
-                {thermo.heat_index_c}°C
-              </span>
-              <span className="metric-sub">Rothfusz Apparent Heat</span>
-            </div>
-
-            <div className="metric-card glass-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="metric-label">Simplified WBGT</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa' }}>
-                  CALCULATED
-                </span>
-              </div>
-              <span className="metric-value">{thermo.swbgt_c}°C</span>
-              <span className="metric-sub">BoM Outdoor Heat Stress</span>
-            </div>
-
-            <div className="metric-card glass-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="metric-label">Humidity Ratio (W)</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(168, 85, 247, 0.2)', color: '#c084fc' }}>
-                  CALCULATED
-                </span>
-              </div>
-              <span className="metric-value">{thermo.humidity_ratio_g_kg} g/kg</span>
-              <span className="metric-sub">ASHRAE Psychrometrics</span>
-            </div>
-          </div>
+            ))}
+          </section>
         )}
 
-        {/* Downscaling Coefficient Architecture Mode Banner */}
-        <section
-          className="glass-panel"
-          style={{
-            marginBottom: '1.5rem',
-            padding: '1.1rem 1.4rem',
-            borderRadius: '12px',
-            border: dataMode === 'ai'
-              ? '1px solid rgba(56, 189, 248, 0.4)'
-              : '1px solid rgba(16, 185, 129, 0.4)',
-            background: dataMode === 'ai'
-              ? 'linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(15, 23, 42, 0.85))'
-              : 'linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.85))',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.3rem' }}>
-                <span style={{ fontSize: '1.2rem' }}>{dataMode === 'ai' ? '🤖' : '📚'}</span>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
-                  Active Downscaling Mode: {dataMode === 'ai' ? 'AI-Trained Building Coefficient Regressor' : 'Empirical Literature Constants'}
-                </h3>
-                <span
-                  style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                    backgroundColor: dataMode === 'ai' ? 'rgba(56, 189, 248, 0.2)' : 'rgba(16, 185, 129, 0.2)',
-                    color: dataMode === 'ai' ? '#38bdf8' : '#10b981',
-                    border: dataMode === 'ai' ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid rgba(16, 185, 129, 0.4)',
-                  }}
-                >
-                  {dataMode === 'ai' ? 'AI COEFFICIENT PREDICTION' : 'LITERATURE CONSTANTS'}
-                </span>
-              </div>
-              <p style={{ fontSize: '0.84rem', color: '#94a3b8', margin: 0, maxWidth: '850px' }}>
-                {dataMode === 'ai'
-                  ? 'Building-specific downscaling coefficients (β_albedo, β_veg, β_imp, β_svf) are predicted dynamically by an AI multi-output regressor trained on urban morphology physics, canyon geometry (H/W), and localized thermal regimes.'
-                  : 'Standard urban microclimate empirical coefficients from published literature: Oke (1988), Santamouris et al. (2014) UHI framework, and Bowler et al. (2010) greening studies.'}
-              </p>
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                gap: '1rem',
-                background: 'rgba(0, 0, 0, 0.35)',
-                padding: '0.5rem 1rem',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                fontSize: '0.78rem',
-              }}
-            >
-              <div>
-                <span style={{ color: '#64748b', display: 'block' }}>Regional Baseline</span>
-                <strong style={{ color: '#10b981' }}>Live Synoptic API (Shared)</strong>
-              </div>
-              <div style={{ borderLeft: '1px solid rgba(255,255,255,0.1)', paddingLeft: '1rem' }}>
-                <span style={{ color: '#64748b', display: 'block' }}>Coefficient Source</span>
-                <strong style={{ color: dataMode === 'ai' ? '#38bdf8' : '#fbbf24' }}>
-                  {dataMode === 'ai' ? 'ML Regressor Model' : 'Fixed Published Tables'}
-                </strong>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* IIT Kharagpur Campus Spatial Microclimate Map & Inspector */}
-        <section style={{ marginBottom: '1.5rem' }}>
+        {/* Hero Campus Map + Slide-Over Building Inspector */}
+        <section style={{ position: 'relative', width: '100%' }}>
           <CampusMap
             selectedBuildingId={selectedBuildingId}
             onSelectBuilding={(id) => setSelectedBuildingId(id)}
             mode={dataMode}
           />
-
           <BuildingInspector
             buildingId={selectedBuildingId}
             mode={dataMode}
+            hvacScenario={hvacScenario}
             onClose={() => setSelectedBuildingId(null)}
-          />
-
-          <CampusRiskRanking
-            buildings={campusMicroclimate?.buildings}
-            selectedBuildingId={selectedBuildingId}
-            onSelectBuilding={(id) => setSelectedBuildingId(id)}
-          />
-
-          <CampusACInventoryPanel
-            selectedBuildingId={selectedBuildingId}
-            onSelectBuilding={(id) => setSelectedBuildingId(id)}
           />
         </section>
 
-        {/* Side-by-Side Visual Comparison: AI Coefficients vs. Literature Constants */}
-        <ModeComparisonPanel activeMode={dataMode} />
-
-        {/* 2-Column Scientific Visualizers Grid */}
-        <div className="charts-grid">
-          {/* Interactive Psychrometric Chart */}
-          <div className="chart-panel glass-panel">
-            <div className="section-header">
-              <div>
-                <h3 className="section-title">Interactive Psychrometric Chart</h3>
-                <p style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                  Carrier / ASHRAE coordinates at standard atmospheric pressure (1013.25 hPa)
-                </p>
-              </div>
-            </div>
-            <PsychrometricChart
-              psychroData={psychroData}
-              currentPoint={psychroData?.current_point}
-              activeState={activePsychroState}
-              sliderTemp={psychroTemp}
-              sliderRH={psychroRH}
-              onTempChange={(newT) => {
-                setPsychroTemp(newT);
-                setCalcTemp(newT);
-              }}
-              onRHChange={(newRH) => {
-                setPsychroRH(newRH);
-                setCalcRH(newRH);
-              }}
-              onResetToLive={() => {
-                handleResetToLive();
-                if (currentData?.status?.thermodynamic_state) {
-                  setCalcTemp(currentData.status.thermodynamic_state.temperature_c);
-                  setCalcRH(currentData.status.thermodynamic_state.relative_humidity_pct);
-                }
-              }}
-            />
+        {/* Analytical Workspace Tab Navigation */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', borderBottom: '1px solid var(--border-hairline)', paddingBottom: '0.65rem' }}>
+          <div className="segmented-group">
+            {[
+              { id: 'ranking', label: 'Precinct Rankings & HVAC' },
+              { id: 'comparison', label: 'AI vs. Literature' },
+              { id: 'psychrometrics', label: 'Psychrometrics & 72h Trends' },
+              { id: 'forecast', label: 'NWP Forecast & Calculator' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`segmented-btn ${activeTab === tab.id ? 'active' : ''}`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          {/* Temporal Trends */}
-          <div className="chart-panel glass-panel">
-            <div className="section-header">
-              <div>
-                <h3 className="section-title">72-Hour Microclimate Diurnal Trajectory</h3>
-                <p style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                  Concurrent evolution of Dry-Bulb, NOAA Heat Index, and Wet-Bulb
-                </p>
-              </div>
-            </div>
-            <TrendChart
-              series={historyData?.series}
-              dataSource={historyData?.data_source}
-              dataSourceLabel={historyData?.data_source_label}
-              timezone={historyData?.timezone}
-              startTimestamp={historyData?.start_timestamp}
-              endTimestamp={historyData?.end_timestamp}
-            />
+          <div className="mono-num" style={{ fontSize: '11.5px', color: 'var(--ink-muted)' }}>
+            Source: {currentData?.source_name || 'Open-Meteo High-Resolution'} • Active: {dataMode === 'ai' ? 'HK Cross-City Transfer' : 'Literature Constants'}
           </div>
         </div>
 
-        {/* Custom On-Demand Thermodynamic Calculator */}
-        <section className="glass-panel" style={{ padding: '1.5rem' }}>
-          <div className="section-header">
-            <div>
-              <h3 className="section-title">On-Demand Physical & Biometeorological Calculator</h3>
-              <p style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                Interactive thesis demonstration tool to test arbitrary environmental states
-              </p>
+        {/* Tab 1: Precinct Rankings & HVAC */}
+        {activeTab === 'ranking' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <CampusRiskRanking
+              buildings={campusMicroclimate?.buildings}
+              selectedBuildingId={selectedBuildingId}
+              onSelectBuilding={(id) => setSelectedBuildingId(id)}
+            />
+            <CampusACInventoryPanel
+              selectedBuildingId={selectedBuildingId}
+              onSelectBuilding={(id) => setSelectedBuildingId(id)}
+              scenario={hvacScenario}
+              onScenarioChange={setHvacScenario}
+            />
+          </div>
+        )}
+
+        {/* Tab 2: AI vs Literature Comparison */}
+        {activeTab === 'comparison' && <ModeComparisonPanel activeMode={dataMode} />}
+
+        {/* Tab 3: Psychrometrics & 72h Trends */}
+        {activeTab === 'psychrometrics' && (
+          <div className="charts-grid">
+            <div className="paper-card" style={{ padding: '1.25rem' }}>
+              <div style={{ marginBottom: '0.9rem' }}>
+                <span className="micro-label">ASHRAE Standard 55</span>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink-primary)', marginTop: '2px' }}>
+                  Interactive Psychrometric Chart
+                </h3>
+              </div>
+              <PsychrometricChart
+                psychroData={psychroData}
+                currentPoint={psychroData?.current_point}
+                activeState={activePsychroState}
+                sliderTemp={psychroTemp}
+                sliderRH={psychroRH}
+                onTempChange={(newT) => {
+                  setPsychroTemp(newT);
+                  setCalcTemp(newT);
+                }}
+                onRHChange={(newRH) => {
+                  setPsychroRH(newRH);
+                  setCalcRH(newRH);
+                }}
+                onResetToLive={() => {
+                  handleResetToLive();
+                  if (currentData?.status?.thermodynamic_state) {
+                    setCalcTemp(currentData.status.thermodynamic_state.temperature_c);
+                    setCalcRH(currentData.status.thermodynamic_state.relative_humidity_pct);
+                  }
+                }}
+              />
+            </div>
+
+            <div className="paper-card" style={{ padding: '1.25rem' }}>
+              <div style={{ marginBottom: '0.9rem' }}>
+                <span className="micro-label">Diurnal Trajectory</span>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink-primary)', marginTop: '2px' }}>
+                  72-Hour Microclimate Trajectory
+                </h3>
+              </div>
+              <TrendChart
+                series={historyData?.series}
+                dataSource={historyData?.data_source}
+                dataSourceLabel={historyData?.data_source_label}
+                timezone={historyData?.timezone}
+                startTimestamp={historyData?.start_timestamp}
+                endTimestamp={historyData?.end_timestamp}
+              />
             </div>
           </div>
+        )}
 
-          <div className="calculator-panel">
-            <div className="calc-input-group">
-              <div className="calc-slider-group">
-                <div className="calc-slider-header">
-                  <span>Dry-Bulb Temperature: {calcTemp}°C</span>
-                  <span style={{ color: '#94a3b8' }}>[0°C to 50°C]</span>
+        {/* Tab 4: Open-Meteo NWP Forecast, Calculator & Methodology */}
+        {activeTab === 'forecast' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            {/* Open-Meteo NWP Forecast Strip */}
+            {forecastData?.forecasts && (
+              <section className="paper-card" style={{ padding: '1.25rem' }}>
+                <div style={{ marginBottom: '0.9rem' }}>
+                  <span className="micro-label">Open-Meteo / ECMWF NWP Outlook</span>
+                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink-primary)', marginTop: '2px' }}>
+                    Multi-Horizon Synoptic Forecast (No ML Temp Prediction)
+                  </h3>
                 </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="50"
-                  step="0.5"
-                  value={calcTemp}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value);
-                    setCalcTemp(val);
-                    setPsychroTemp(val);
-                  }}
-                />
-              </div>
-
-              <div className="calc-slider-group">
-                <div className="calc-slider-header">
-                  <span>Relative Humidity: {calcRH}%</span>
-                  <span style={{ color: '#94a3b8' }}>[5% to 100%]</span>
-                </div>
-                <input
-                  type="range"
-                  min="5"
-                  max="100"
-                  step="1"
-                  value={calcRH}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value);
-                    setCalcRH(val);
-                    setPsychroRH(val);
-                  }}
-                />
-              </div>
-
-              <button className="btn-primary" onClick={handleCalculate} disabled={calcLoading}>
-                {calcLoading ? 'Evaluating...' : 'Re-Evaluate Thermodynamic State'}
-              </button>
-            </div>
-
-            {calcResult && (
-              <div style={{ background: '#090e1a', padding: '1.25rem', borderRadius: '10px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>Evaluated Warning Level</span>
-                  <span
-                    style={{
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                      padding: '0.2rem 0.6rem',
-                      borderRadius: '4px',
-                      backgroundColor: calcResult.overall_color,
-                      color: '#ffffff',
-                    }}
-                  >
-                    {calcResult.overall_level}
-                  </span>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '1rem' }}>
-                  <div>
-                    <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Heat Index</span>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>
-                      {calcResult.thermodynamic_state.heat_index_c}°C
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.85rem' }}>
+                  {Object.values(forecastData.forecasts).map((fc) => (
+                    <div
+                      key={fc.horizon_hours}
+                      style={{
+                        background: 'var(--bg-canvas)',
+                        border: '1px solid var(--border-hairline)',
+                        borderRadius: '8px',
+                        padding: '0.85rem 1rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                        <span className="mono-num" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                          t+{fc.horizon_hours}h
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '10.5px',
+                            fontWeight: 700,
+                            padding: '1px 6px',
+                            borderRadius: '4px',
+                            background: fc.heat_index_risk?.includes('Danger') ? '#FEE2E2' : '#CCFBF1',
+                            color: fc.heat_index_risk?.includes('Danger') ? '#991B1B' : '#0F766E',
+                          }}
+                        >
+                          {fc.heat_index_risk}
+                        </span>
+                      </div>
+                      <div className="mono-num" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                        {fc.predicted_temperature_c}°C
+                      </div>
+                      <div className="mono-num" style={{ fontSize: '11.5px', color: 'var(--ink-secondary)', marginTop: '0.25rem' }}>
+                        RH: {fc.predicted_relative_humidity_pct}% • HI: {fc.heat_index_c}°C • Twb: {fc.wet_bulb_c}°C
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Wet-Bulb (Twb)</span>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>
-                      {calcResult.thermodynamic_state.wet_bulb_c}°C
-                    </div>
-                  </div>
-                  <div>
-                    <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Dew Point (Tdp)</span>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>
-                      {calcResult.thermodynamic_state.dew_point_c}°C
-                    </div>
-                  </div>
-                  <div>
-                    <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Simplified WBGT</span>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>
-                      {calcResult.thermodynamic_state.swbgt_c}°C
-                    </div>
-                  </div>
+                  ))}
                 </div>
-
-                <div style={{ marginTop: '0.8rem', fontSize: '0.8rem', color: '#94a3b8' }}>
-                  <strong>Trigger Rationale: </strong>
-                  {calcResult.explainability.primary_triggers[0]}
-                </div>
-              </div>
+              </section>
             )}
+
+            {/* Custom Thermodynamic Calculator */}
+            <section className="paper-card" style={{ padding: '1.25rem' }}>
+              <div style={{ marginBottom: '1rem' }}>
+                <span className="micro-label">Interactive Simulator</span>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink-primary)', marginTop: '2px' }}>
+                  On-Demand Thermodynamic &amp; Biometeorological Calculator
+                </h3>
+              </div>
+
+              <div className="calculator-grid">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', marginBottom: '0.3rem' }}>
+                      <span style={{ fontWeight: 600 }}>Dry-Bulb Temperature</span>
+                      <span className="mono-num" style={{ fontWeight: 700 }}>{calcTemp}°C</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="50"
+                      step="0.5"
+                      value={calcTemp}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setCalcTemp(val);
+                        setPsychroTemp(val);
+                      }}
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', marginBottom: '0.3rem' }}>
+                      <span style={{ fontWeight: 600 }}>Relative Humidity</span>
+                      <span className="mono-num" style={{ fontWeight: 700 }}>{calcRH}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="5"
+                      max="100"
+                      step="1"
+                      value={calcRH}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setCalcRH(val);
+                        setPsychroRH(val);
+                      }}
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+
+                  <button className="btn-ink" onClick={handleCalculate} disabled={calcLoading}>
+                    {calcLoading ? 'Evaluating...' : 'Evaluate Thermodynamic State'}
+                  </button>
+                </div>
+
+                {calcResult && (
+                  <div style={{ background: 'var(--bg-canvas)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border-hairline)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span className="micro-label">Evaluated Warning Level</span>
+                      <span
+                        style={{
+                          fontSize: '11.5px',
+                          fontWeight: 700,
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          backgroundColor: calcResult.overall_color,
+                          color: '#FFFFFF',
+                        }}
+                      >
+                        {calcResult.overall_level}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.85rem' }}>
+                      {[
+                        ['Heat Index', `${calcResult.thermodynamic_state.heat_index_c}°C`],
+                        ['Wet-Bulb (Twb)', `${calcResult.thermodynamic_state.wet_bulb_c}°C`],
+                        ['Dew Point (Tdp)', `${calcResult.thermodynamic_state.dew_point_c}°C`],
+                        ['Simplified WBGT', `${calcResult.thermodynamic_state.swbgt_c}°C`],
+                      ].map(([k, v]) => (
+                        <div key={k}>
+                          <span style={{ fontSize: '11px', color: 'var(--ink-muted)' }}>{k}</span>
+                          <div className="mono-num" style={{ fontSize: '16px', fontWeight: 700 }}>{v}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div style={{ marginTop: '0.75rem', fontSize: '12px', color: 'var(--ink-secondary)' }}>
+                      <strong>Trigger: </strong>
+                      {calcResult.explainability.primary_triggers[0]}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Scientific Methodology Reference */}
+            <section className="paper-card" style={{ padding: '1.25rem' }}>
+              <span className="micro-label">Standards &amp; Citations</span>
+              <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink-primary)', margin: '2px 0 0.75rem 0' }}>
+                Scientific Methodology &amp; Threshold Standards
+              </h3>
+              <div style={{ overflowX: 'auto', border: '1px solid var(--border-hairline)', borderRadius: '8px' }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Standard / Index</th>
+                      <th>Citation</th>
+                      <th>Key Equations / Thresholds</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ fontWeight: 600 }}>IMD Heat Wave</td>
+                      <td>India Meteorological Dept.</td>
+                      <td>Plains T_max ≥ 40°C; Departure ≥ +4.5°C (Heat Wave), &gt; +6.4°C (Severe)</td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 600 }}>NOAA Heat Index</td>
+                      <td>Rothfusz (1990), NWS SR 90-23</td>
+                      <td>Caution (27–32°C), Extreme Caution (32–39°C), Danger (39–51°C), Extreme (≥51°C)</td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 600 }}>Wet-Bulb Limit</td>
+                      <td>Stull (2011), J. Appl. Meteorol.</td>
+                      <td>Twb ≥ 30°C severe heat strain; Twb ≥ 35°C physiological limit</td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 600 }}>Simplified WBGT</td>
+                      <td>Australian BoM / ISO 7243</td>
+                      <td>sWBGT = 0.567·T_db + 0.393·e_a + 3.94; action threshold at 32.2°C</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
-        </section>
-
-        {/* Methodology & Standards Reference Table */}
-        <section className="audit-drawer glass-panel">
-          <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.5rem' }}>
-            Scientific Methodology & Threshold Standards
-          </h3>
-          <p>
-            This system enforces published thermodynamic equations and official biometeorological alert guidelines.
-            Forecasts are generated by strictly evaluating physically grounded champion regressors.
-          </p>
-
-          <table className="audit-table">
-            <thead>
-              <tr>
-                <th>Standard / Index</th>
-                <th>Source Citation</th>
-                <th>Key Equations / Critical Action Thresholds</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>IMD Heat Wave</td>
-                <td>India Meteorological Department</td>
-                <td>Plains base T_max ≥ 40°C; Departure ≥ +4.5°C (Heat Wave), Departure &gt; +6.4°C (Severe Heat Wave)</td>
-              </tr>
-              <tr>
-                <td>NOAA Heat Index</td>
-                <td>Rothfusz (1990), NWS SR 90-23</td>
-                <td>Caution (27-32°C), Extreme Caution (32-39°C), Danger (39-51°C), Extreme Danger (≥51°C)</td>
-              </tr>
-              <tr>
-                <td>Wet-Bulb Limit</td>
-                <td>Stull (2011), J. Appl. Meteorol.</td>
-                <td>Twb ≥ 30°C: Severe impairment; Twb ≥ 35°C: Theoretical upper threshold for human survivability</td>
-              </tr>
-              <tr>
-                <td>Simplified WBGT</td>
-                <td>Australian Bureau of Meteorology</td>
-                <td>sWBGT = 0.567·T_db + 0.393·e_a + 3.94; ISO 7243 action threshold at 32.2°C</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+        )}
       </main>
     </div>
   );
 }
+
+export default App;
