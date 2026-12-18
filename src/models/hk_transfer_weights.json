@@ -20,16 +20,17 @@
     }
   },
   "nighttime": {
-    "dataset": "HKO CLMMINT (2024-2025)",
-    "beta_albedo": 2.9657,
-    "beta_vegetation": -0.7187,
-    "beta_impervious": 0.1,
-    "beta_svf": -1.4755,
-    "wind_decay_rate": 0.02,
+    "dataset": "HKO CLMMINT (2024-2025, 17 Inland Stations, 250m, S_E_combined_inland_me_huber)",
+    "beta_albedo": 3.0984,
+    "beta_vegetation": -1.7722,
+    "beta_impervious": 1.7084,
+    "beta_svf": -0.8594,
+    "wind_decay_rate": 0.2804,
     "validation_metrics": {
-      "mae_c": 0.7338,
-      "rmse_c": 1.0856,
-      "r2": 0.1632
+      "mae_c": 0.7168,
+      "rmse_c": 1.0281,
+      "r2": 0.2513,
+      "temporal_r2": 0.2058
     }
   }
 }
