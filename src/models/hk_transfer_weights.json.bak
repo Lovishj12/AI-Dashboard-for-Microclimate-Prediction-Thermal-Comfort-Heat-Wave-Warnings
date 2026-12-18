@@ -1,0 +1,35 @@
+{
+  "model_name": "Hong Kong Observatory Cross-City Spatial Transfer Model",
+  "source_stations_count": 20,
+  "max_station_elevation_m": 90,
+  "total_station_days": 14543,
+  "train_station_days": 7267,
+  "val_station_days": 7276,
+  "split_strategy": "Temporal (2024 Train / 2025 Validation)",
+  "daytime": {
+    "dataset": "HKO CLMMAXT (2024-2025)",
+    "beta_albedo": 0.1,
+    "beta_vegetation": -0.1,
+    "beta_impervious": 0.1,
+    "beta_svf": 0.9095,
+    "wind_decay_rate": 0.419,
+    "validation_metrics": {
+      "mae_c": 0.8686,
+      "rmse_c": 1.1245,
+      "r2": 0.0114
+    }
+  },
+  "nighttime": {
+    "dataset": "HKO CLMMINT (2024-2025)",
+    "beta_albedo": 2.9657,
+    "beta_vegetation": -0.7187,
+    "beta_impervious": 0.1,
+    "beta_svf": -1.4755,
+    "wind_decay_rate": 0.02,
+    "validation_metrics": {
+      "mae_c": 0.7338,
+      "rmse_c": 1.0856,
+      "r2": 0.1632
+    }
+  }
+}
