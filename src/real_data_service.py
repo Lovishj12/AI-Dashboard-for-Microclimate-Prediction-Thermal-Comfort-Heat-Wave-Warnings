@@ -80,10 +80,20 @@ class RealDataProviderService:
         retrieval_iso = retrieval_dt.isoformat()
 
         try:
-            with urllib.request.urlopen(req, timeout=7) as resp:
-                if resp.status != 200:
-                    raise RuntimeError(f"HTTP Error {resp.status} from weather provider")
-                raw = json.loads(resp.read().decode("utf-8"))
+            raw = None
+            last_err = None
+            for attempt in range(2):
+                try:
+                    with urllib.request.urlopen(req, timeout=10) as resp:
+                        if resp.status != 200:
+                            raise RuntimeError(f"HTTP Error {resp.status} from weather provider")
+                        raw = json.loads(resp.read().decode("utf-8"))
+                        break
+                except Exception as e:
+                    last_err = e
+                    time.sleep(0.4)
+            if raw is None:
+                raise (last_err or RuntimeError("Open-Meteo current observation fetch failed"))
 
             cur = raw.get("current", {})
             obs_time = cur.get("time", retrieval_dt.strftime("%Y-%m-%dT%H:%M"))
@@ -243,6 +253,10 @@ class RealDataProviderService:
             except Exception:
                 fallback_t, fallback_rh, fallback_ws, fallback_p, fallback_solar = 30.5, 65.0, 2.2, 1008.5, 450.0
 
+            is_night_ist = retrieval_dt.hour < 6 or retrieval_dt.hour >= 18
+            if is_night_ist:
+                fallback_solar = 0.0
+
             td = dew_point_temperature(fallback_t, fallback_rh)
             twb = wet_bulb_temperature(fallback_t, fallback_rh)
             hi = heat_index(fallback_t, fallback_rh)
@@ -290,7 +304,7 @@ class RealDataProviderService:
                 },
                 "quality_flags": ["NETWORK_FALLBACK_STATION_BASELINE", f"UPSTREAM_UNAVAILABLE: {str(exc)}"]
             }
-            _REAL_DATA_CACHE[cache_key] = {"cached_at": now_ts, "data": fallback_data}
+            # Do NOT cache offline fallback in _REAL_DATA_CACHE so next request retries live providers
             return fallback_data
 
     def fetch_live_forecast_horizons(self) -> Dict[str, Any]:
@@ -315,8 +329,18 @@ class RealDataProviderService:
 
         req = urllib.request.Request(url, headers={"User-Agent": "BTP-IIT-Kharagpur-RealData/1.0"})
         try:
-            with urllib.request.urlopen(req, timeout=7) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
+            raw = None
+            last_err = None
+            for attempt in range(2):
+                try:
+                    with urllib.request.urlopen(req, timeout=10) as resp:
+                        raw = json.loads(resp.read().decode("utf-8"))
+                        break
+                except Exception as e:
+                    last_err = e
+                    time.sleep(0.4)
+            if raw is None:
+                raise (last_err or RuntimeError("Open-Meteo current observation fetch failed"))
 
             hourly = raw.get("hourly", {})
             times = hourly.get("time", [])
