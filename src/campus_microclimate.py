@@ -36,6 +36,10 @@ from src.scientific_engine import (
     dew_point_temperature
 )
 from src.campus_ac_inventory import CAMPUS_AC_ENGINE
+from src.interaction_model import load_model_b_weights, predict_model_b_single
+from src.spatial_advection import compute_inter_building_advection
+
+_MODEL_B_WEIGHTS = load_model_b_weights()
 
 DATA_PATH = Path("data/iit_kgp_campus.geojson")
 
@@ -49,31 +53,23 @@ def compute_building_microclimate_delta(
     anthropogenic_heat_flux_wm2: float = 0.0,
     mode: str = "literature",
     floors: int = 3,
-    area_sqm: float = 5000.0
+    area_sqm: float = 5000.0,
+    model_variant: str = "A",
+    advected_hvac_delta_c: float = 0.0,
 ) -> Dict[str, Any]:
     """
     Computes local microclimate perturbation deltas (ΔT and ΔRH) relative to regional station.
-    
-    Physical Principles:
-    - Albedo perturbation: ΔT_albedo = (0.30 - α) * 2.8 * (solar_rad / 600)
-    - Vegetation cooling: ΔT_veg = - (f_v - 0.25) * 2.4 (evapotranspirative flux)
-    - Impervious heat storage: ΔT_imp = (f_i - 0.50) * 1.6 (thermal mass inertia)
-    - Sky view factor: ΔT_svf = (SVF - 0.70) * 0.9 (solar exposure vs sky radiation exchange)
-    - Anthropogenic AC heat rejection: ΔT_anthro = min(0.85, (q_anthro / 150.0) * 0.40)
-    - Wind ventilation factor: High wind reduces local microclimatic anomalies.
+
+    Supports three scientifically distinct model variants:
+      - Model A (default): Original additive baseline (no interactions, no spatial advection).
+      - Model B (experimental): Jointly fitted additive + interaction model (no spatial advection).
+      - Model C (experimental): Original additive baseline + Gaussian-plume HVAC advection.
     """
-    # Fetch coefficients for selected mode (Literature vs AI Model)
-    coeff_data = get_downscaling_coefficients(
-        mode=mode,
-        albedo=albedo,
-        vegetation_fraction=vegetation_fraction,
-        impervious_fraction=impervious_fraction,
-        sky_view_factor=sky_view_factor,
-        floors=floors,
-        area_sqm=area_sqm,
-        solar_radiation_wm2=solar_radiation_wm2,
-        wind_speed_ms=wind_speed_ms
-    )
+    variant = str(model_variant).upper()
+    if variant not in ("A", "B", "C"):
+        raise ValueError(f"Invalid model_variant '{model_variant}'. Must be 'A', 'B', or 'C'.")
+
+    is_ai_mode = mode.lower() in ["ai", "ai_coefficients", "ai_model"]
 
     # Fetch literature coefficients as standard benchmark for side-by-side comparison
     lit_data = get_downscaling_coefficients(
@@ -88,24 +84,7 @@ def compute_building_microclimate_delta(
         wind_speed_ms=wind_speed_ms
     )
 
-    wind_attenuation = 1.0 / (1.0 + coeff_data["wind_decay_rate"] * max(0.0, wind_speed_ms - 1.0))
     solar_scale = min(1.5, max(0.2, solar_radiation_wm2 / 500.0))
-
-    b_alb = coeff_data["beta_albedo"]
-    b_veg = coeff_data["beta_vegetation"]
-    b_imp = coeff_data["beta_impervious"]
-    b_svf = coeff_data["beta_svf"]
-    b_anthro = coeff_data["beta_anthro"]
-
-    delta_albedo = (coeff_data["base_albedo"] - albedo) * b_alb if mode.lower() in ["ai", "ai_coefficients", "ai_model"] else (0.30 - albedo) * b_alb * solar_scale
-    delta_veg = (vegetation_fraction - coeff_data["base_vegetation"]) * b_veg
-    delta_imp = (impervious_fraction - coeff_data["base_impervious"]) * b_imp
-    delta_svf = (sky_view_factor - coeff_data["base_svf"]) * b_svf if mode.lower() in ["ai", "ai_coefficients", "ai_model"] else (sky_view_factor - 0.70) * b_svf * solar_scale
-    delta_anthro = min(0.85, (max(0.0, anthropogenic_heat_flux_wm2) / 150.0) * b_anthro)
-
-    raw_temp_delta = (delta_albedo + delta_veg + delta_imp + delta_svf + delta_anthro) * wind_attenuation
-    clamped_temp_delta = max(-3.5, min(4.0, raw_temp_delta))
-    rh_delta = (-1.4 * clamped_temp_delta) + (vegetation_fraction * 3.5)
 
     # Compute baseline literature delta for comparison
     lit_raw_delta = (
@@ -117,8 +96,71 @@ def compute_building_microclimate_delta(
     ) * (1.0 / (1.0 + 0.15 * max(0.0, wind_speed_ms - 1.0)))
     lit_clamped_delta = max(-3.5, min(4.0, lit_raw_delta))
 
+    # Model B: Experimental joint-fitted interaction model (strictly uses Model B artifact)
+    if variant == "B" and is_ai_mode and _MODEL_B_WEIGHTS is not None:
+        b_res = predict_model_b_single(
+            model_weights=_MODEL_B_WEIGHTS,
+            albedo=albedo,
+            vegetation_fraction=vegetation_fraction,
+            impervious_fraction=impervious_fraction,
+            sky_view_factor=sky_view_factor,
+            solar_radiation_wm2=solar_radiation_wm2,
+            wind_speed_ms=wind_speed_ms,
+            anthropogenic_heat_flux_wm2=anthropogenic_heat_flux_wm2,
+        )
+        return {
+            "model_variant": "B",
+            "temperature_delta_c": b_res["temperature_delta_c"],
+            "baseline_delta_c": b_res["temperature_delta_c"],
+            "relative_humidity_delta_pct": b_res["relative_humidity_delta_pct"],
+            "coefficients_applied": b_res["coefficients_applied"],
+            "comparison_benchmark": {
+                "literature_delta_c": round(lit_clamped_delta, 2),
+                "difference_from_literature_c": round(b_res["temperature_delta_c"] - lit_clamped_delta, 2),
+                "variance_explanation": "Model B (Experimental): joint-fitted additive + interaction weights",
+            },
+            "components": b_res["components"],
+        }
+
+    # Model A (or Model C baseline, or Model B in literature fallback): exact original additive baseline
+    coeff_data = get_downscaling_coefficients(
+        mode=mode,
+        albedo=albedo,
+        vegetation_fraction=vegetation_fraction,
+        impervious_fraction=impervious_fraction,
+        sky_view_factor=sky_view_factor,
+        floors=floors,
+        area_sqm=area_sqm,
+        solar_radiation_wm2=solar_radiation_wm2,
+        wind_speed_ms=wind_speed_ms
+    )
+
+    wind_attenuation = 1.0 / (1.0 + coeff_data["wind_decay_rate"] * max(0.0, wind_speed_ms - 1.0))
+
+    b_alb = coeff_data["beta_albedo"]
+    b_veg = coeff_data["beta_vegetation"]
+    b_imp = coeff_data["beta_impervious"]
+    b_svf = coeff_data["beta_svf"]
+    b_anthro = coeff_data["beta_anthro"]
+
+    delta_albedo = (coeff_data["base_albedo"] - albedo) * b_alb if is_ai_mode else (0.30 - albedo) * b_alb * solar_scale
+    delta_veg = (vegetation_fraction - coeff_data["base_vegetation"]) * b_veg
+    delta_imp = (impervious_fraction - coeff_data["base_impervious"]) * b_imp
+    delta_svf = (sky_view_factor - coeff_data["base_svf"]) * b_svf if is_ai_mode else (sky_view_factor - 0.70) * b_svf * solar_scale
+    delta_anthro = min(0.85, (max(0.0, anthropogenic_heat_flux_wm2) / 150.0) * b_anthro)
+
+    baseline_raw_delta = (delta_albedo + delta_veg + delta_imp + delta_svf + delta_anthro) * wind_attenuation
+    baseline_clamped_delta = max(-3.5, min(4.0, baseline_raw_delta))
+
+    # Model C adds advected HVAC heat separately; Model A keeps it strictly 0.0
+    advected_delta = max(0.0, float(advected_hvac_delta_c)) if variant == "C" else 0.0
+    clamped_temp_delta = max(-3.5, min(4.0, baseline_raw_delta + advected_delta))
+    rh_delta = (-1.4 * clamped_temp_delta) + (vegetation_fraction * 3.5)
+
     return {
+        "model_variant": variant,
         "temperature_delta_c": round(clamped_temp_delta, 2),
+        "baseline_delta_c": round(baseline_clamped_delta, 2),
         "relative_humidity_delta_pct": round(rh_delta, 1),
         "coefficients_applied": {
             "mode": coeff_data["mode"],
@@ -144,6 +186,8 @@ def compute_building_microclimate_delta(
             "impervious_effect": round(delta_imp * wind_attenuation, 2),
             "svf_effect": round(delta_svf * wind_attenuation, 2),
             "anthropogenic_ac_effect": round(delta_anthro * wind_attenuation, 2),
+            "interaction_effect": 0.0,
+            "advected_hvac_effect": round(advected_delta, 4),
         }
     }
 
@@ -194,14 +238,69 @@ class CampusMicroclimateEngine:
         regional_relative_humidity_pct: float,
         regional_wind_speed_ms: float = 2.0,
         regional_solar_radiation_wm2: float = 500.0,
-        mode: str = "literature"
+        mode: str = "literature",
+        model_variant: str = "A",
+        regional_wind_direction_deg: float = 180.0,
     ) -> Dict[str, Any]:
         """
-        Computes downscaled microclimates for all 24 buildings across IIT Kharagpur campus.
-        Returns detailed building array and summary campus metrics (hottest, coolest, mean UHI delta).
+        Computes downscaled microclimates for all campus buildings across IIT Kharagpur.
+        Supports three scientifically distinct model variants:
+          - 'A' (default): Original additive baseline (interactions=False, spatial_coupling=False)
+          - 'B' (experimental): Additive + jointly fitted interactions (interactions=True, spatial_coupling=False)
+          - 'C' (experimental): Additive baseline + Gaussian-plume HVAC advection (interactions=False, spatial_coupling=True)
         """
+        variant = str(model_variant).upper()
+        if variant not in ("A", "B", "C"):
+            raise ValueError(f"Invalid model_variant '{model_variant}'. Must be 'A', 'B', or 'C'.")
+
+        enable_spatial_coupling = (variant == "C")
+        enable_interactions = (variant == "B")
+
         building_results = []
         features = self.geojson_data.get("features", [])
+
+        # Pass 1: evaluate building-level HVAC heat rejection for all buildings (order-independent)
+        ac_by_id: Dict[str, Dict[str, Any]] = {}
+        advection_inputs: List[Dict[str, Any]] = []
+        for feat in features:
+            props = feat.get("properties", {})
+            b_id = props.get("id")
+            area_sqm = float(props.get("area_sqm", 5000.0))
+            ac_rejection = CAMPUS_AC_ENGINE.calculate_building_heat_rejection(
+                building_id=b_id,
+                operating_scenario="dynamic",
+                ambient_temperature_c=regional_temperature_c,
+                footprint_area_sqm=area_sqm,
+                relative_humidity_pct=regional_relative_humidity_pct,
+                solar_radiation_wm2=regional_solar_radiation_wm2,
+            )
+            ac_by_id[b_id] = ac_rejection
+            advection_inputs.append({
+                "id": b_id,
+                "name": props.get("name", b_id),
+                "latitude": float(props.get("latitude", 22.3149)),
+                "longitude": float(props.get("longitude", 87.3105)),
+                "area_sqm": area_sqm,
+                "height_m": float(props.get("height_m", 10.0)),
+                "sky_view_factor": float(props.get("sky_view_factor", 0.75)),
+                "impervious_fraction": float(props.get("impervious_fraction", 0.50)),
+                "heat_rejection_kw": ac_rejection["heat_rejection_kw"],
+                "sensible_fraction": ac_rejection["sensible_fraction"],
+                "release_height_factor": ac_rejection["release_height_factor"],
+            })
+
+        # Pass 2 (Model C only): compute pairwise inter-building HVAC heat advection
+        if enable_spatial_coupling:
+            advection_res = compute_inter_building_advection(
+                buildings=advection_inputs,
+                wind_speed_ms=regional_wind_speed_ms,
+                wind_direction_deg=regional_wind_direction_deg,
+            )
+            advected_map = advection_res["advected_delta_c"]
+            top_contrib_map = advection_res["top_contributors"]
+        else:
+            advected_map = {}
+            top_contrib_map = {}
 
         for feat in features:
             props = feat.get("properties", {})
@@ -217,17 +316,10 @@ class CampusMicroclimateEngine:
             footfall = props.get("estimated_footfall", "Medium")
             vuln_base = props.get("vulnerability_baseline", "Medium")
             floors = int(props.get("floors", 3))
-
-            # Retrieve building AC inventory profile and compute active dynamic heat rejection
             area_sqm = float(props.get("area_sqm", 5000.0))
-            ac_rejection = CAMPUS_AC_ENGINE.calculate_building_heat_rejection(
-                building_id=b_id,
-                operating_scenario="dynamic",
-                ambient_temperature_c=regional_temperature_c,
-                footprint_area_sqm=area_sqm,
-                relative_humidity_pct=regional_relative_humidity_pct,
-                solar_radiation_wm2=regional_solar_radiation_wm2,
-            )
+
+            ac_rejection = ac_by_id[b_id]
+            advected_dt = advected_map.get(b_id, 0.0)
 
             deltas = compute_building_microclimate_delta(
                 albedo=albedo,
@@ -239,7 +331,9 @@ class CampusMicroclimateEngine:
                 anthropogenic_heat_flux_wm2=ac_rejection["anthropogenic_flux_wm2"],
                 mode=mode,
                 floors=floors,
-                area_sqm=area_sqm
+                area_sqm=area_sqm,
+                model_variant=variant,
+                advected_hvac_delta_c=advected_dt,
             )
 
             local_t = round(regional_temperature_c + deltas["temperature_delta_c"], 2)
@@ -304,9 +398,13 @@ class CampusMicroclimateEngine:
                 },
                 "microclimate": {
                     "tier": "Modelled / Estimated (Physics-Downscaled)",
+                    "model_variant": variant,
                     "temperature_c": local_t,
                     "surface_temperature_c": surface_temp_c,
                     "temperature_delta_c": deltas["temperature_delta_c"],
+                    "baseline_temperature_delta_c": deltas["baseline_delta_c"],
+                    "interaction_delta_c": deltas["components"]["interaction_effect"],
+                    "advected_hvac_delta_c": deltas["components"]["advected_hvac_effect"],
                     "relative_humidity_pct": local_rh,
                     "wet_bulb_c": local_twb,
                     "heat_index_c": local_hi,
@@ -316,7 +414,8 @@ class CampusMicroclimateEngine:
                     "wbgt_risk": wbgt_class[0],
                     "vulnerability_score": hvi,
                 },
-                "delta_components": deltas["components"]
+                "delta_components": deltas["components"],
+                "advection_top_contributors": top_contrib_map.get(b_id, []),
             })
 
         # Rank buildings by localized heat index (highest to lowest)
@@ -351,6 +450,20 @@ class CampusMicroclimateEngine:
                     "heat_index_c": coolest["microclimate"]["heat_index_c"],
                 },
                 "thermal_delta_spread_c": round(hottest["microclimate"]["temperature_c"] - coolest["microclimate"]["temperature_c"], 2),
+            },
+            "model_config": {
+                "model_variant": variant,
+                "mode": mode,
+                "interactions_enabled": enable_interactions,
+                "spatial_coupling_enabled": enable_spatial_coupling,
+                "wind_direction_deg": regional_wind_direction_deg,
+                "svf_confidence_note": "IIT KGP GeoJSON sky_view_factor is uniform 0.98 (100m 26-building raycast artifact; low confidence).",
+                "status": "primary_empirical_baseline" if variant == "A" else "experimental",
+                "limitations": (
+                    "Primary empirical baseline (HKO cross-city transfer)." if variant == "A"
+                    else "Experimental interaction model (Model B); daytime R^2 remains negative and nighttime does not outperform Model A on Spatial LOSO." if variant == "B"
+                    else "Experimental physics-based Gaussian-plume HVAC advection (Model C); unvalidated without campus IoT sensors."
+                ),
             },
             "buildings": building_results
         }

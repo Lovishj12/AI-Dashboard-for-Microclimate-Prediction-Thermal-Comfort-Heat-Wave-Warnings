@@ -1,0 +1,93 @@
+{
+  "model_name": "Model B: Experimental Joint-Fitted Interaction Model (HKO Cross-City Transfer)",
+  "version": "1.0.0-model-b",
+  "status": "experimental",
+  "source_stations_count": 17,
+  "total_station_days": 12354,
+  "base_centers": {
+    "albedo": 0.3,
+    "vegetation_fraction": 0.25,
+    "impervious_fraction": 0.5,
+    "sky_view_factor": 0.7
+  },
+  "daytime": {
+    "is_daytime": true,
+    "interaction_names": [
+      "alb_x_veg"
+    ],
+    "beta_albedo": 2.799250180760039,
+    "beta_vegetation": -1.7864385265367577,
+    "beta_impervious": 1.4258145716535324,
+    "beta_svf": 1.257811500417455,
+    "wind_decay_rate": 0.32089432254320677,
+    "interaction_weights": [
+      0.5109608030587462
+    ],
+    "int_mean": [
+      0.054784774332200095
+    ],
+    "int_std": [
+      0.03922334443397847
+    ],
+    "l2_alpha": 50.0,
+    "l2_inter": 100.0,
+    "validation_metrics": {
+      "spatial_loso": {
+        "r2": -0.0359,
+        "mae": 0.838,
+        "rmse": 1.0883,
+        "mbe": -0.2284,
+        "pearson_r": 0.1032,
+        "n_obs": 12354
+      },
+      "temporal_2025": {
+        "r2": -0.0856,
+        "mae": 0.8572,
+        "rmse": 1.121,
+        "mbe": -0.2448,
+        "pearson_r": -0.008,
+        "n_obs": 6182
+      }
+    }
+  },
+  "nighttime": {
+    "is_daytime": false,
+    "interaction_names": [
+      "veg_x_svf"
+    ],
+    "beta_albedo": 3.0522582107062464,
+    "beta_vegetation": -1.8465604929965513,
+    "beta_impervious": 1.6730726715640116,
+    "beta_svf": -0.8583066730482064,
+    "wind_decay_rate": 0.35658679349504185,
+    "interaction_weights": [
+      -0.15201411347737065
+    ],
+    "int_mean": [
+      0.03182888623846528
+    ],
+    "int_std": [
+      0.1009093362336921
+    ],
+    "l2_alpha": 50.0,
+    "l2_inter": 100.0,
+    "validation_metrics": {
+      "spatial_loso": {
+        "r2": 0.2485,
+        "mae": 0.7181,
+        "rmse": 1.03,
+        "mbe": -0.1515,
+        "pearson_r": 0.5222,
+        "n_obs": 12354
+      },
+      "temporal_2025": {
+        "r2": 0.2089,
+        "mae": 0.768,
+        "rmse": 1.1253,
+        "mbe": -0.1473,
+        "pearson_r": 0.5011,
+        "n_obs": 6182
+      }
+    }
+  }
+}

@@ -158,7 +158,8 @@ def get_campus_all_footprints():
 @app.get("/api/campus/building/{building_id}")
 def get_campus_building_detail(
     building_id: str,
-    mode: str = Query("ai", description="Data mode: 'ai' or 'real'")
+    mode: str = Query("ai", description="Data mode: 'ai' or 'real'"),
+    model_variant: str = Query("A", description="Model variant: 'A' (Baseline, default), 'B' (Experimental Interactions), or 'C' (Experimental Spatial HVAC Advection)"),
 ):
     """
     Returns verified spatial and physical metadata for a specific campus building or precinct,
@@ -197,9 +198,28 @@ def get_campus_building_detail(
     floors = int(props.get("floors", 3))
     area_sqm = float(props.get("area_sqm", 5000.0))
 
+    variant = model_variant.strip().upper()
+    if variant not in ("A", "B", "C"):
+        raise HTTPException(status_code=400, detail=f"Invalid model_variant '{model_variant}'. Must be 'A', 'B', or 'C'.")
+
     # Evaluate dynamic microclimate delta using unified downscaling coefficients engine
     from src.campus_microclimate import compute_building_microclimate_delta
     coeff_mode = "ai" if mode.lower() in ["ai", "ai_coefficients", "ai_model"] else "literature"
+    advected_dt = 0.0
+    if variant == "C":
+        campus_eval = CAMPUS_MICROCLIMATE_ENGINE.evaluate_all_buildings(
+            regional_temperature_c=regional_t,
+            regional_relative_humidity_pct=regional_rh,
+            regional_wind_speed_ms=regional_ws,
+            regional_solar_radiation_wm2=regional_solar,
+            mode=coeff_mode,
+            model_variant="C",
+            regional_wind_direction_deg=float(real_obs.get("wind_direction_deg", 180.0)),
+        )
+        matched = next((b for b in campus_eval["buildings"] if b["id"] == building_id), None)
+        if matched:
+            advected_dt = float(matched["delta_components"].get("advected_hvac_effect", 0.0))
+
     delta_res = compute_building_microclimate_delta(
         albedo=albedo,
         vegetation_fraction=veg_frac,
@@ -210,7 +230,9 @@ def get_campus_building_detail(
         anthropogenic_heat_flux_wm2=0.0,
         mode=coeff_mode,
         floors=floors,
-        area_sqm=area_sqm
+        area_sqm=area_sqm,
+        model_variant=variant,
+        advected_hvac_delta_c=advected_dt,
     )
     temp_delta = delta_res["temperature_delta_c"]
     local_t = round(regional_t + temp_delta, 2)
@@ -269,9 +291,13 @@ def get_campus_building_detail(
         },
         "modelled_microclimate": {
             "tier": "Modelled / Downscaled (AI Mode vs Literature)",
+            "model_variant": variant,
             "temperature_c": local_t,
             "surface_temperature_c": local_surface_t,
             "temperature_delta_c": round(temp_delta, 2),
+            "baseline_temperature_delta_c": delta_res["baseline_delta_c"],
+            "interaction_delta_c": delta_res["components"].get("interaction_effect", 0.0),
+            "advected_hvac_delta_c": delta_res["components"].get("advected_hvac_effect", 0.0),
             "relative_humidity_pct": local_rh,
             "wet_bulb_c": local_twb,
             "heat_index_c": local_hi,
@@ -310,18 +336,23 @@ def get_campus_building_detail(
 
 @app.get("/api/campus/microclimate/current")
 def get_campus_microclimate_current(
-    mode: str = Query("ai", description="Downscaling mode: 'ai' (AI-Predicted Dynamic Coefficients) or 'literature' (Literature-Sourced Empirical Constants)")
+    mode: str = Query("ai", description="Downscaling mode: 'ai' (AI-Predicted Dynamic Coefficients) or 'literature' (Literature-Sourced Empirical Constants)"),
+    model_variant: str = Query("A", description="Model variant: 'A' (Original additive baseline, default), 'B' (Experimental interactions), or 'C' (Experimental spatial HVAC advection)"),
 ):
     """
-    Downscales real-time Kharagpur regional meteorological observations across all 24 campus buildings.
-    Both modes use the exact same real synoptic telemetry as baseline; mode controls coefficient estimation.
+    Downscales real-time Kharagpur regional meteorological observations across all campus buildings.
+    Model A (default) is the primary empirical baseline; B and C are experimental.
     """
+    variant = model_variant.strip().upper()
+    if variant not in ("A", "B", "C"):
+        raise HTTPException(status_code=400, detail=f"Invalid model_variant '{model_variant}'. Must be 'A', 'B', or 'C'.")
     try:
         # Both modes consume the exact same live real synoptic meteorological baseline
         real_obs = REAL_DATA_SERVICE.fetch_live_current_observation()
         regional_t = float(real_obs["air_temperature_c"])
         regional_rh = float(real_obs["relative_humidity_pct"])
         regional_ws = float(real_obs["wind_speed_ms"])
+        regional_wd = float(real_obs.get("wind_direction_deg", 180.0))
         regional_solar = float(real_obs["solar_radiation_wm2"])
 
         coeff_mode = "ai" if mode.lower() in ["ai", "ai_coefficients", "ai_model"] else "literature"
@@ -331,8 +362,11 @@ def get_campus_microclimate_current(
             regional_relative_humidity_pct=regional_rh,
             regional_wind_speed_ms=regional_ws,
             regional_solar_radiation_wm2=regional_solar,
-            mode=coeff_mode
+            mode=coeff_mode,
+            model_variant=variant,
+            regional_wind_direction_deg=regional_wd,
         )
+        eval_result["model_variant"] = variant
         eval_result["data_mode"] = coeff_mode
         eval_result["downscaling_mode"] = coeff_mode
         eval_result["downscaling_mode_label"] = "AI-Predicted Dynamic Coefficients" if coeff_mode == "ai" else "Literature-Sourced Fixed Coefficients"

@@ -1,0 +1,188 @@
+{
+  "mbe_convention": "mean(predicted - observed); negative = under-prediction",
+  "hko_empirical_table": [
+    {
+      "n_obs": 12354,
+      "r2": -0.1048,
+      "mae_c": 0.8688,
+      "rmse_c": 1.124,
+      "mbe_c": -0.1887,
+      "obs_std_c": 1.0693,
+      "pred_std_c": 0.2702,
+      "parity_slope": -0.0049,
+      "pearson_r": -0.0195,
+      "Model": "A",
+      "Regime": "daytime",
+      "Split": "spatial_loso"
+    },
+    {
+      "n_obs": 12354,
+      "r2": -0.0359,
+      "mae_c": 0.838,
+      "rmse_c": 1.0883,
+      "mbe_c": -0.2284,
+      "obs_std_c": 1.0693,
+      "pred_std_c": 0.1431,
+      "parity_slope": 0.0138,
+      "pearson_r": 0.1032,
+      "Model": "B",
+      "Regime": "daytime",
+      "Split": "spatial_loso"
+    },
+    {
+      "n_obs": 6182,
+      "r2": -0.13,
+      "mae_c": 0.8751,
+      "rmse_c": 1.1437,
+      "mbe_c": -0.2468,
+      "obs_std_c": 1.0759,
+      "pred_std_c": 0.2567,
+      "parity_slope": -0.0102,
+      "pearson_r": -0.0429,
+      "Model": "A",
+      "Regime": "daytime",
+      "Split": "temporal_2025"
+    },
+    {
+      "n_obs": 6182,
+      "r2": -0.0856,
+      "mae_c": 0.8572,
+      "rmse_c": 1.121,
+      "mbe_c": -0.2448,
+      "obs_std_c": 1.0759,
+      "pred_std_c": 0.1895,
+      "parity_slope": -0.0014,
+      "pearson_r": -0.008,
+      "Model": "B",
+      "Regime": "daytime",
+      "Split": "temporal_2025"
+    },
+    {
+      "n_obs": 12354,
+      "r2": 0.2513,
+      "mae_c": 0.7168,
+      "rmse_c": 1.0281,
+      "mbe_c": -0.1504,
+      "obs_std_c": 1.1881,
+      "pred_std_c": 0.5063,
+      "parity_slope": 0.2244,
+      "pearson_r": 0.5267,
+      "Model": "A",
+      "Regime": "nighttime",
+      "Split": "spatial_loso"
+    },
+    {
+      "n_obs": 12354,
+      "r2": 0.2485,
+      "mae_c": 0.7181,
+      "rmse_c": 1.03,
+      "mbe_c": -0.1515,
+      "obs_std_c": 1.1881,
+      "pred_std_c": 0.5144,
+      "parity_slope": 0.2261,
+      "pearson_r": 0.5222,
+      "Model": "B",
+      "Regime": "nighttime",
+      "Split": "spatial_loso"
+    },
+    {
+      "n_obs": 6182,
+      "r2": 0.2058,
+      "mae_c": 0.7708,
+      "rmse_c": 1.1275,
+      "mbe_c": -0.1533,
+      "obs_std_c": 1.2652,
+      "pred_std_c": 0.4179,
+      "parity_slope": 0.1648,
+      "pearson_r": 0.4989,
+      "Model": "A",
+      "Regime": "nighttime",
+      "Split": "temporal_2025"
+    },
+    {
+      "n_obs": 6182,
+      "r2": 0.2089,
+      "mae_c": 0.768,
+      "rmse_c": 1.1253,
+      "mbe_c": -0.1473,
+      "obs_std_c": 1.2652,
+      "pred_std_c": 0.4196,
+      "parity_slope": 0.1662,
+      "pearson_r": 0.5011,
+      "Model": "B",
+      "Regime": "nighttime",
+      "Split": "temporal_2025"
+    }
+  ],
+  "station_clustered_significance_A_vs_B": {
+    "daytime_spatial_loso": {
+      "n_clusters_stations": 17,
+      "mean_station_delta_mae_A_minus_B": 0.0312,
+      "block_bootstrap_95ci": [
+        0.0044,
+        0.0593
+      ],
+      "station_wilcoxon_p": 0.0797,
+      "significant_at_0_05": false
+    },
+    "daytime_temporal_2025": {
+      "n_clusters_stations": 17,
+      "mean_station_delta_mae_A_minus_B": 0.0179,
+      "block_bootstrap_95ci": [
+        0.0061,
+        0.0298
+      ],
+      "station_wilcoxon_p": 0.0232,
+      "significant_at_0_05": true
+    },
+    "nighttime_spatial_loso": {
+      "n_clusters_stations": 17,
+      "mean_station_delta_mae_A_minus_B": -0.0014,
+      "block_bootstrap_95ci": [
+        -0.0138,
+        0.0094
+      ],
+      "station_wilcoxon_p": 0.7119,
+      "significant_at_0_05": false
+    },
+    "nighttime_temporal_2025": {
+      "n_clusters_stations": 17,
+      "mean_station_delta_mae_A_minus_B": 0.0028,
+      "block_bootstrap_95ci": [
+        -0.0012,
+        0.0067
+      ],
+      "station_wilcoxon_p": 0.2633,
+      "significant_at_0_05": false
+    }
+  },
+  "model_c_kgp_simulation": {
+    "note": "Simulation-only (T=39C, RH=55%, Wind=1.5m/s from 180S, Solar=750W/m2); no HKO or KGP ground-truth HVAC validation.",
+    "mean_advected_delta_c": 0.0017,
+    "max_advected_delta_c": 0.015,
+    "top_5_receivers": [
+      [
+        "patel_hall",
+        0.015
+      ],
+      [
+        "rp_hall",
+        0.0108
+      ],
+      [
+        "gymkhana",
+        0.0059
+      ],
+      [
+        "jnan_ghosh_stadium",
+        0.0034
+      ],
+      [
+        "hjb_hall",
+        0.003
+      ]
+    ],
+    "campus_mean_delta_A": 0.34,
+    "campus_mean_delta_C": 0.34
+  }
+}

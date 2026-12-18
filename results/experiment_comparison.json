@@ -1,0 +1,290 @@
+{
+  "daytime_interactions": [
+    "alb_x_veg"
+  ],
+  "nighttime_interactions": [
+    "veg_x_svf"
+  ],
+  "significance_tests_A_vs_B": {
+    "nighttime_spatial_loso": {
+      "mean_abs_err_diff_A_minus_B": -0.00131,
+      "wilcoxon_p_value": 0.4737,
+      "significant_at_0_05": false
+    },
+    "nighttime_temporal_2025": {
+      "mean_abs_err_diff_A_minus_B": 0.0028,
+      "wilcoxon_p_value": 1.158e-30,
+      "significant_at_0_05": true
+    },
+    "daytime_spatial_loso": {
+      "mean_abs_err_diff_A_minus_B": 0.03081,
+      "wilcoxon_p_value": 7.98e-51,
+      "significant_at_0_05": true
+    },
+    "daytime_temporal_2025": {
+      "mean_abs_err_diff_A_minus_B": 0.01787,
+      "wilcoxon_p_value": 1.274e-80,
+      "significant_at_0_05": true
+    }
+  },
+  "kgp_simulation_diagnostics": {
+    "scenario": {
+      "T_c": 39.0,
+      "RH_pct": 55.0,
+      "wind_ms": 1.5,
+      "wind_dir_deg": 180.0,
+      "solar_wm2": 750.0
+    },
+    "mean_advected_dt_c": 0.0016,
+    "max_advected_dt_c": 0.0136,
+    "top_5_receivers": [
+      [
+        "mechanical_engineering",
+        0.0136
+      ],
+      [
+        "patel_hall",
+        0.0064
+      ],
+      [
+        "hjb_hall",
+        0.0063
+      ],
+      [
+        "main_building",
+        0.0057
+      ],
+      [
+        "rp_hall",
+        0.0034
+      ]
+    ],
+    "grid_cells_count": 250
+  },
+  "experiments": [
+    {
+      "Experiment": "A",
+      "Interactions": false,
+      "Spatial_Coupling": false,
+      "Regime": "nighttime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": 0.2513,
+      "MAE_C": 0.7168,
+      "RMSE_C": 1.0281,
+      "MBE_C": -0.1504,
+      "Pearson_r": 0.5267,
+      "Notes": "Baseline (HKO empirical)"
+    },
+    {
+      "Experiment": "A",
+      "Interactions": false,
+      "Spatial_Coupling": false,
+      "Regime": "nighttime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": 0.2058,
+      "MAE_C": 0.7708,
+      "RMSE_C": 1.1275,
+      "MBE_C": -0.1533,
+      "Pearson_r": 0.4989,
+      "Notes": "Baseline (HKO empirical)"
+    },
+    {
+      "Experiment": "A",
+      "Interactions": false,
+      "Spatial_Coupling": false,
+      "Regime": "daytime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": -0.1048,
+      "MAE_C": 0.8688,
+      "RMSE_C": 1.124,
+      "MBE_C": -0.1887,
+      "Pearson_r": -0.0195,
+      "Notes": "Baseline (HKO empirical)"
+    },
+    {
+      "Experiment": "A",
+      "Interactions": false,
+      "Spatial_Coupling": false,
+      "Regime": "daytime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": -0.13,
+      "MAE_C": 0.8751,
+      "RMSE_C": 1.1437,
+      "MBE_C": -0.2468,
+      "Pearson_r": -0.0429,
+      "Notes": "Baseline (HKO empirical)"
+    },
+    {
+      "Experiment": "B",
+      "Interactions": true,
+      "Spatial_Coupling": false,
+      "Regime": "nighttime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": 0.2485,
+      "MAE_C": 0.7181,
+      "RMSE_C": 1.03,
+      "MBE_C": -0.1515,
+      "Pearson_r": 0.5222,
+      "Notes": "Interactions (HKO empirical)"
+    },
+    {
+      "Experiment": "B",
+      "Interactions": true,
+      "Spatial_Coupling": false,
+      "Regime": "nighttime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": 0.2089,
+      "MAE_C": 0.768,
+      "RMSE_C": 1.1253,
+      "MBE_C": -0.1473,
+      "Pearson_r": 0.5011,
+      "Notes": "Interactions (HKO empirical)"
+    },
+    {
+      "Experiment": "B",
+      "Interactions": true,
+      "Spatial_Coupling": false,
+      "Regime": "daytime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": -0.0359,
+      "MAE_C": 0.838,
+      "RMSE_C": 1.0883,
+      "MBE_C": -0.2284,
+      "Pearson_r": 0.1032,
+      "Notes": "Interactions (HKO empirical)"
+    },
+    {
+      "Experiment": "B",
+      "Interactions": true,
+      "Spatial_Coupling": false,
+      "Regime": "daytime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": -0.0856,
+      "MAE_C": 0.8572,
+      "RMSE_C": 1.121,
+      "MBE_C": -0.2448,
+      "Pearson_r": -0.008,
+      "Notes": "Interactions (HKO empirical)"
+    },
+    {
+      "Experiment": "C",
+      "Interactions": false,
+      "Spatial_Coupling": true,
+      "Regime": "nighttime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": 0.2513,
+      "MAE_C": 0.7168,
+      "RMSE_C": 1.0281,
+      "MBE_C": -0.1504,
+      "Pearson_r": 0.5267,
+      "Notes": "Spatial coupling (HKO: identical to A, no HVAC obs; KGP: simulated)"
+    },
+    {
+      "Experiment": "C",
+      "Interactions": false,
+      "Spatial_Coupling": true,
+      "Regime": "nighttime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": 0.2058,
+      "MAE_C": 0.7708,
+      "RMSE_C": 1.1275,
+      "MBE_C": -0.1533,
+      "Pearson_r": 0.4989,
+      "Notes": "Spatial coupling (HKO: identical to A, no HVAC obs; KGP: simulated)"
+    },
+    {
+      "Experiment": "C",
+      "Interactions": false,
+      "Spatial_Coupling": true,
+      "Regime": "daytime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": -0.1048,
+      "MAE_C": 0.8688,
+      "RMSE_C": 1.124,
+      "MBE_C": -0.1887,
+      "Pearson_r": -0.0195,
+      "Notes": "Spatial coupling (HKO: identical to A, no HVAC obs; KGP: simulated)"
+    },
+    {
+      "Experiment": "C",
+      "Interactions": false,
+      "Spatial_Coupling": true,
+      "Regime": "daytime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": -0.13,
+      "MAE_C": 0.8751,
+      "RMSE_C": 1.1437,
+      "MBE_C": -0.2468,
+      "Pearson_r": -0.0429,
+      "Notes": "Spatial coupling (HKO: identical to A, no HVAC obs; KGP: simulated)"
+    },
+    {
+      "Experiment": "D",
+      "Interactions": true,
+      "Spatial_Coupling": true,
+      "Regime": "nighttime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": 0.2485,
+      "MAE_C": 0.7181,
+      "RMSE_C": 1.03,
+      "MBE_C": -0.1515,
+      "Pearson_r": 0.5222,
+      "Notes": "Interactions + Spatial coupling (HKO: identical to B, no HVAC obs; KGP: simulated)"
+    },
+    {
+      "Experiment": "D",
+      "Interactions": true,
+      "Spatial_Coupling": true,
+      "Regime": "nighttime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": 0.2089,
+      "MAE_C": 0.768,
+      "RMSE_C": 1.1253,
+      "MBE_C": -0.1473,
+      "Pearson_r": 0.5011,
+      "Notes": "Interactions + Spatial coupling (HKO: identical to B, no HVAC obs; KGP: simulated)"
+    },
+    {
+      "Experiment": "D",
+      "Interactions": true,
+      "Spatial_Coupling": true,
+      "Regime": "daytime",
+      "Split": "spatial_loso",
+      "N_obs": 12354,
+      "R2": -0.0359,
+      "MAE_C": 0.838,
+      "RMSE_C": 1.0883,
+      "MBE_C": -0.2284,
+      "Pearson_r": 0.1032,
+      "Notes": "Interactions + Spatial coupling (HKO: identical to B, no HVAC obs; KGP: simulated)"
+    },
+    {
+      "Experiment": "D",
+      "Interactions": true,
+      "Spatial_Coupling": true,
+      "Regime": "daytime",
+      "Split": "temporal_2025",
+      "N_obs": 6182,
+      "R2": -0.0856,
+      "MAE_C": 0.8572,
+      "RMSE_C": 1.121,
+      "MBE_C": -0.2448,
+      "Pearson_r": -0.008,
+      "Notes": "Interactions + Spatial coupling (HKO: identical to B, no HVAC obs; KGP: simulated)"
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+{
+  "hko_n_obs": 12354,
+  "hko_n_stations": 17,
+  "hko_n_calm_obs": 1776,
+  "hko_pearson": {
+    "albedo": {
+      "albedo": 1.0,
+      "vegetation_fraction": -0.0859,
+      "impervious_fraction": 0.0363,
+      "sky_view_factor": 0.6061,
+      "wind_speed_ms": -0.0,
+      "solar_scale": 0.0002,
+      "dt_day": -0.0442,
+      "dt_night": -0.1863
+    },
+    "vegetation_fraction": {
+      "albedo": -0.0859,
+      "vegetation_fraction": 1.0,
+      "impervious_fraction": -0.9043,
+      "sky_view_factor": 0.3669,
+      "wind_speed_ms": -0.0017,
+      "solar_scale": -0.0014,
+      "dt_day": 0.0528,
+      "dt_night": -0.471
+    },
+    "impervious_fraction": {
+      "albedo": 0.0363,
+      "vegetation_fraction": -0.9043,
+      "impervious_fraction": 1.0,
+      "sky_view_factor": -0.4612,
+      "wind_speed_ms": 0.0016,
+      "solar_scale": 0.0019,
+      "dt_day": -0.0187,
+      "dt_night": 0.4579
+    },
+    "sky_view_factor": {
+      "albedo": 0.6061,
+      "vegetation_fraction": 0.3669,
+      "impervious_fraction": -0.4612,
+      "sky_view_factor": 1.0,
+      "wind_speed_ms": -0.0015,
+      "solar_scale": -0.0012,
+      "dt_day": 0.2008,
+      "dt_night": -0.3762
+    },
+    "wind_speed_ms": {
+      "albedo": -0.0,
+      "vegetation_fraction": -0.0017,
+      "impervious_fraction": 0.0016,
+      "sky_view_factor": -0.0015,
+      "wind_speed_ms": 1.0,
+      "solar_scale": -0.3073,
+      "dt_day": -0.0088,
+      "dt_night": 0.0154
+    },
+    "solar_scale": {
+      "albedo": 0.0002,
+      "vegetation_fraction": -0.0014,
+      "impervious_fraction": 0.0019,
+      "sky_view_factor": -0.0012,
+      "wind_speed_ms": -0.3073,
+      "solar_scale": 1.0,
+      "dt_day": 0.0086,
+      "dt_night": -0.0134
+    },
+    "dt_day": {
+      "albedo": -0.0442,
+      "vegetation_fraction": 0.0528,
+      "impervious_fraction": -0.0187,
+      "sky_view_factor": 0.2008,
+      "wind_speed_ms": -0.0088,
+      "solar_scale": 0.0086,
+      "dt_day": 1.0,
+      "dt_night": 0.1054
+    },
+    "dt_night": {
+      "albedo": -0.1863,
+      "vegetation_fraction": -0.471,
+      "impervious_fraction": 0.4579,
+      "sky_view_factor": -0.3762,
+      "wind_speed_ms": 0.0154,
+      "solar_scale": -0.0134,
+      "dt_day": 0.1054,
+      "dt_night": 1.0
+    }
+  },
+  "hko_spearman": {
+    "albedo": {
+      "albedo": 1.0,
+      "vegetation_fraction": 0.0146,
+      "impervious_fraction": -0.1213,
+      "sky_view_factor": 0.5004,
+      "wind_speed_ms": 0.0011,
+      "solar_scale": 0.0002,
+      "dt_day": -0.0774,
+      "dt_night": -0.2332
+    },
+    "vegetation_fraction": {
+      "albedo": 0.0146,
+      "vegetation_fraction": 1.0,
+      "impervious_fraction": -0.8771,
+      "sky_view_factor": 0.4522,
+      "wind_speed_ms": -0.0023,
+      "solar_scale": -0.0014,
+      "dt_day": 0.0651,
+      "dt_night": -0.5012
+    },
+    "impervious_fraction": {
+      "albedo": -0.1213,
+      "vegetation_fraction": -0.8771,
+      "impervious_fraction": 1.0,
+      "sky_view_factor": -0.5059,
+      "wind_speed_ms": 0.0019,
+      "solar_scale": 0.0016,
+      "dt_day": 0.0271,
+      "dt_night": 0.5328
+    },
+    "sky_view_factor": {
+      "albedo": 0.5004,
+      "vegetation_fraction": 0.4522,
+      "impervious_fraction": -0.5059,
+      "sky_view_factor": 1.0,
+      "wind_speed_ms": -0.0018,
+      "solar_scale": -0.0015,
+      "dt_day": 0.2342,
+      "dt_night": -0.363
+    },
+    "wind_speed_ms": {
+      "albedo": 0.0011,
+      "vegetation_fraction": -0.0023,
+      "impervious_fraction": 0.0019,
+      "sky_view_factor": -0.0018,
+      "wind_speed_ms": 1.0,
+      "solar_scale": -0.2903,
+      "dt_day": -0.0142,
+      "dt_night": -0.0025
+    },
+    "solar_scale": {
+      "albedo": 0.0002,
+      "vegetation_fraction": -0.0014,
+      "impervious_fraction": 0.0016,
+      "sky_view_factor": -0.0015,
+      "wind_speed_ms": -0.2903,
+      "solar_scale": 1.0,
+      "dt_day": 0.014,
+      "dt_night": 0.0173
+    },
+    "dt_day": {
+      "albedo": -0.0774,
+      "vegetation_fraction": 0.0651,
+      "impervious_fraction": 0.0271,
+      "sky_view_factor": 0.2342,
+      "wind_speed_ms": -0.0142,
+      "solar_scale": 0.014,
+      "dt_day": 1.0,
+      "dt_night": 0.0997
+    },
+    "dt_night": {
+      "albedo": -0.2332,
+      "vegetation_fraction": -0.5012,
+      "impervious_fraction": 0.5328,
+      "sky_view_factor": -0.363,
+      "wind_speed_ms": -0.0025,
+      "solar_scale": 0.0173,
+      "dt_day": 0.0997,
+      "dt_night": 1.0
+    }
+  },
+  "hko_calm_pearson": {
+    "albedo": {
+      "albedo": 1.0,
+      "vegetation_fraction": -0.0871,
+      "impervious_fraction": 0.0381,
+      "sky_view_factor": 0.6039,
+      "wind_speed_ms": 0.0043,
+      "solar_scale": -0.0021,
+      "dt_day": -0.0709,
+      "dt_night": -0.254
+    },
+    "vegetation_fraction": {
+      "albedo": -0.0871,
+      "vegetation_fraction": 1.0,
+      "impervious_fraction": -0.9049,
+      "sky_view_factor": 0.3685,
+      "wind_speed_ms": -0.004,
+      "solar_scale": -0.0024,
+      "dt_day": 0.225,
+      "dt_night": -0.4592
+    },
+    "impervious_fraction": {
+      "albedo": 0.0381,
+      "vegetation_fraction": -0.9049,
+      "impervious_fraction": 1.0,
+      "sky_view_factor": -0.4627,
+      "wind_speed_ms": 0.0017,
+      "solar_scale": 0.0027,
+      "dt_day": -0.1769,
+      "dt_night": 0.4765
+    },
+    "sky_view_factor": {
+      "albedo": 0.6039,
+      "vegetation_fraction": 0.3685,
+      "impervious_fraction": -0.4627,
+      "sky_view_factor": 1.0,
+      "wind_speed_ms": 0.0003,
+      "solar_scale": -0.0031,
+      "dt_day": 0.255,
+      "dt_night": -0.4742
+    },
+    "wind_speed_ms": {
+      "albedo": 0.0043,
+      "vegetation_fraction": -0.004,
+      "impervious_fraction": 0.0017,
+      "sky_view_factor": 0.0003,
+      "wind_speed_ms": 1.0,
+      "solar_scale": 0.0537,
+      "dt_day": -0.0188,
+      "dt_night": 0.0083
+    },
+    "solar_scale": {
+      "albedo": -0.0021,
+      "vegetation_fraction": -0.0024,
+      "impervious_fraction": 0.0027,
+      "sky_view_factor": -0.0031,
+      "wind_speed_ms": 0.0537,
+      "solar_scale": 1.0,
+      "dt_day": -0.0382,
+      "dt_night": 0.0149
+    },
+    "dt_day": {
+      "albedo": -0.0709,
+      "vegetation_fraction": 0.225,
+      "impervious_fraction": -0.1769,
+      "sky_view_factor": 0.255,
+      "wind_speed_ms": -0.0188,
+      "solar_scale": -0.0382,
+      "dt_day": 1.0,
+      "dt_night": -0.0887
+    },
+    "dt_night": {
+      "albedo": -0.254,
+      "vegetation_fraction": -0.4592,
+      "impervious_fraction": 0.4765,
+      "sky_view_factor": -0.4742,
+      "wind_speed_ms": 0.0083,
+      "solar_scale": 0.0149,
+      "dt_day": -0.0887,
+      "dt_night": 1.0
+    }
+  },
+  "hko_calm_spearman": {
+    "albedo": {
+      "albedo": 1.0,
+      "vegetation_fraction": 0.0139,
+      "impervious_fraction": -0.1199,
+      "sky_view_factor": 0.4971,
+      "wind_speed_ms": 0.0035,
+      "solar_scale": -0.0025,
+      "dt_day": -0.1005,
+      "dt_night": -0.288
+    },
+    "vegetation_fraction": {
+      "albedo": 0.0139,
+      "vegetation_fraction": 1.0,
+      "impervious_fraction": -0.8784,
+      "sky_view_factor": 0.4544,
+      "wind_speed_ms": -0.0041,
+      "solar_scale": -0.0027,
+      "dt_day": 0.2466,
+      "dt_night": -0.4545
+    },
+    "impervious_fraction": {
+      "albedo": -0.1199,
+      "vegetation_fraction": -0.8784,
+      "impervious_fraction": 1.0,
+      "sky_view_factor": -0.5077,
+      "wind_speed_ms": 0.0012,
+      "solar_scale": 0.0023,
+      "dt_day": -0.1543,
+      "dt_night": 0.5226
+    },
+    "sky_view_factor": {
+      "albedo": 0.4971,
+      "vegetation_fraction": 0.4544,
+      "impervious_fraction": -0.5077,
+      "sky_view_factor": 1.0,
+      "wind_speed_ms": -0.0009,
+      "solar_scale": -0.0035,
+      "dt_day": 0.2728,
+      "dt_night": -0.4569
+    },
+    "wind_speed_ms": {
+      "albedo": 0.0035,
+      "vegetation_fraction": -0.0041,
+      "impervious_fraction": 0.0012,
+      "sky_view_factor": -0.0009,
+      "wind_speed_ms": 1.0,
+      "solar_scale": 0.0293,
+      "dt_day": -0.0352,
+      "dt_night": 0.0062
+    },
+    "solar_scale": {
+      "albedo": -0.0025,
+      "vegetation_fraction": -0.0027,
+      "impervious_fraction": 0.0023,
+      "sky_view_factor": -0.0035,
+      "wind_speed_ms": 0.0293,
+      "solar_scale": 1.0,
+      "dt_day": -0.0166,
+      "dt_night": -0.0039
+    },
+    "dt_day": {
+      "albedo": -0.1005,
+      "vegetation_fraction": 0.2466,
+      "impervious_fraction": -0.1543,
+      "sky_view_factor": 0.2728,
+      "wind_speed_ms": -0.0352,
+      "solar_scale": -0.0166,
+      "dt_day": 1.0,
+      "dt_night": -0.1433
+    },
+    "dt_night": {
+      "albedo": -0.288,
+      "vegetation_fraction": -0.4545,
+      "impervious_fraction": 0.5226,
+      "sky_view_factor": -0.4569,
+      "wind_speed_ms": 0.0062,
+      "solar_scale": -0.0039,
+      "dt_day": -0.1433,
+      "dt_night": 1.0
+    }
+  },
+  "vif_hko_station_morph": {
+    "albedo": 1.98,
+    "vegetation_fraction": 5.611,
+    "impervious_fraction": 6.382,
+    "sky_view_factor": 2.527
+  },
+  "vif_hko_full_panel": {
+    "albedo": 1.981,
+    "vegetation_fraction": 5.597,
+    "impervious_fraction": 6.358,
+    "sky_view_factor": 2.518,
+    "wind_speed_ms": 1.104,
+    "solar_scale": 1.104
+  },
+  "kgp_n_buildings": 26,
+  "kgp_pearson": {
+    "albedo": {
+      "albedo": 1.0,
+      "vegetation_fraction": 0.0158,
+      "impervious_fraction": -0.3572,
+      "sky_view_factor": NaN,
+      "height_m": 0.0352,
+      "q_anthro_wm2": -0.0694
+    },
+    "vegetation_fraction": {
+      "albedo": 0.0158,
+      "vegetation_fraction": 1.0,
+      "impervious_fraction": -0.6723,
+      "sky_view_factor": NaN,
+      "height_m": -0.5823,
+      "q_anthro_wm2": -0.1648
+    },
+    "impervious_fraction": {
+      "albedo": -0.3572,
+      "vegetation_fraction": -0.6723,
+      "impervious_fraction": 1.0,
+      "sky_view_factor": NaN,
+      "height_m": 0.5369,
+      "q_anthro_wm2": -0.0592
+    },
+    "sky_view_factor": {
+      "albedo": NaN,
+      "vegetation_fraction": NaN,
+      "impervious_fraction": NaN,
+      "sky_view_factor": NaN,
+      "height_m": NaN,
+      "q_anthro_wm2": NaN
+    },
+    "height_m": {
+      "albedo": 0.0352,
+      "vegetation_fraction": -0.5823,
+      "impervious_fraction": 0.5369,
+      "sky_view_factor": NaN,
+      "height_m": 1.0,
+      "q_anthro_wm2": 0.2542
+    },
+    "q_anthro_wm2": {
+      "albedo": -0.0694,
+      "vegetation_fraction": -0.1648,
+      "impervious_fraction": -0.0592,
+      "sky_view_factor": NaN,
+      "height_m": 0.2542,
+      "q_anthro_wm2": 1.0
+    }
+  },
+  "kgp_spearman": {
+    "albedo": {
+      "albedo": 1.0,
+      "vegetation_fraction": 0.1205,
+      "impervious_fraction": -0.2642,
+      "sky_view_factor": NaN,
+      "height_m": 0.1308,
+      "q_anthro_wm2": -0.2493
+    },
+    "vegetation_fraction": {
+      "albedo": 0.1205,
+      "vegetation_fraction": 1.0,
+      "impervious_fraction": -0.7129,
+      "sky_view_factor": NaN,
+      "height_m": -0.5403,
+      "q_anthro_wm2": -0.3115
+    },
+    "impervious_fraction": {
+      "albedo": -0.2642,
+      "vegetation_fraction": -0.7129,
+      "impervious_fraction": 1.0,
+      "sky_view_factor": NaN,
+      "height_m": 0.4183,
+      "q_anthro_wm2": -0.0128
+    },
+    "sky_view_factor": {
+      "albedo": NaN,
+      "vegetation_fraction": NaN,
+      "impervious_fraction": NaN,
+      "sky_view_factor": NaN,
+      "height_m": NaN,
+      "q_anthro_wm2": NaN
+    },
+    "height_m": {
+      "albedo": 0.1308,
+      "vegetation_fraction": -0.5403,
+      "impervious_fraction": 0.4183,
+      "sky_view_factor": NaN,
+      "height_m": 1.0,
+      "q_anthro_wm2": 0.4085
+    },
+    "q_anthro_wm2": {
+      "albedo": -0.2493,
+      "vegetation_fraction": -0.3115,
+      "impervious_fraction": -0.0128,
+      "sky_view_factor": NaN,
+      "height_m": 0.4085,
+      "q_anthro_wm2": 1.0
+    }
+  },
+  "vif_kgp_morph": {
+    "albedo": 1.281,
+    "vegetation_fraction": 2.039,
+    "impervious_fraction": 2.337,
+    "sky_view_factor": 1.0
+  },
+  "vif_kgp_all": {
+    "albedo": 1.439,
+    "vegetation_fraction": 2.366,
+    "impervious_fraction": 3.025,
+    "sky_view_factor": 1.0,
+    "height_m": 1.864,
+    "q_anthro_wm2": 1.266
+  }
+}
